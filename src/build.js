@@ -153,6 +153,7 @@ for (const lang of ['zh', 'en']) {
   }
 }
 for (const route of [...paths, '404.html', 'en/404.html']) {
+  if (/^(en\/)?blog\/[^/]+\/$/.test(route)) continue
   const { seed, file } = valley(route)
   write(file, panorama(seed))
 }

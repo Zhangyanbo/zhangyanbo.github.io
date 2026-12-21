@@ -269,7 +269,7 @@ button:hover {
   font-size: 16px;
 }
 
-/* The same landscape extends from the masthead to the last link on every page. */
+/* River landscape on the main site and the archive. */
 .sky,
 .sky canvas,
 .sky img {
@@ -627,6 +627,87 @@ body:has(.prose) .land {
   margin-top: 38px;
 }
 
+/* Article scenes share a moving camera. The two canvases separate the
+   cached grove from the ants walking on the ground. */
+.grove {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--paper) 55%, transparent),
+    transparent 55%
+  );
+}
+.grove canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.bamboo {
+  mask-image:
+    linear-gradient(
+      to right,
+      #000,
+      #000b 9%,
+      #0001 calc(50% - 335px),
+      #0001 calc(50% + 335px),
+      #000e 81%,
+      #000
+    ),
+    linear-gradient(
+      to bottom,
+      #0001 0,
+      #0007 calc(var(--light-top) - 98px),
+      transparent var(--light-top)
+    );
+}
+.foragers {
+  mask-image: linear-gradient(to right, transparent calc(50% + 342px), black calc(50% + 393px));
+}
+.in-grove .mast.at-top::before {
+  opacity: 0.84;
+}
+.in-grove main {
+  padding-bottom: min(36svh, 320px);
+}
+@media (max-width: 1119px) {
+  .in-grove {
+    --forest-height: clamp(306px, 230px + 19vw, 440px);
+    --sky-height: calc(var(--forest-height) - var(--mast-height) + 16px);
+  }
+  .bamboo {
+    mask-image:
+      linear-gradient(to bottom, #000 calc(var(--light-top) - 74px), transparent var(--light-top)),
+      linear-gradient(to bottom, transparent var(--light-end), #000 calc(var(--light-end) + 95px)),
+      linear-gradient(to right, #0005, #0001 12%, #0001 88%, #0005);
+  }
+
+  .foragers {
+    mask-image: none;
+  }
+  .in-grove main {
+    padding-bottom: var(--forest-height);
+  }
+}
+.in-grove .rail::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  inset: -8px 26px -8px -10px;
+  background: var(--page);
+  filter: blur(18px);
+  opacity: 0.74;
+}
+@media (scripting: none), print {
+  .in-grove main {
+    padding-block: 32px;
+  }
+}
 /* Long-form writing */
 .essay {
   --measure: 680px;
@@ -1281,6 +1362,7 @@ body:has(dialog[open]) {
   .rail,
   .mobile-toc,
   .reading-end,
+  .grove,
   .sky {
     display: none;
   }

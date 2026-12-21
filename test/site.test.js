@@ -9,6 +9,8 @@ import { projectBird, pointerRay, location, populateAir, initialAir } from '../s
 import { createFlock, step } from '../static/flock.js'
 import { parse } from 'yaml'
 import { valley } from '../src/terrain.js'
+import { colony, patch } from '../static/ants.js'
+import { patchSeed, perspective } from '../static/grove.js'
 
 const files = readdirSync('dist', { recursive: true })
 const read = (path) => readFileSync('dist/' + path, 'utf8')
@@ -265,10 +267,17 @@ test('Every non-redirect page gets the landscape, sticky navigation and its own 
     assert.ok(!seeds.has(seed), path)
     seeds.add(seed)
     assert.ok(html.includes('data-seed="' + seed + '"'), path)
-    assert.ok(html.includes('src="/' + file + '"'), path)
-    assert.ok(html.includes('src="/flight.js"') && html.includes('<header class="mast">'), path)
-    assert.match(html, /<body[^>]*>\s*<div class="sky" aria-hidden="true">/)
+    assert.ok(html.includes('<header class="mast">'), path)
     assert.doesNotMatch(html, /data-(play|pause)|<video|__preview/)
+    if (/^(?:en\/)?blog\/[^/]+\/index.html$/.test(path)) {
+      assert.match(html, /<div class="grove" aria-hidden="true">/)
+      assert.ok(html.includes('src="/trail.js"') && html.includes('class="foragers"'), path)
+      assert.doesNotMatch(html, /flight\.js|class="river"|class="birds"/)
+      continue
+    }
+    assert.ok(html.includes('src="/' + file + '"'), path)
+    assert.ok(html.includes('src="/flight.js"'), path)
+    assert.match(html, /<body[^>]*>\s*<div class="sky" aria-hidden="true">/)
     for (const name of ['daylight', 'moonlight', 'sky-light'])
       assert.ok(html.includes('class="' + name + '"'))
     assert.ok(html.includes('url(#vapour)'))
@@ -425,5 +434,59 @@ test('Only the same species steer together and follow, mixed pairs only separate
     assert.ok(close.ay > 18)
     const leader = pair(kind, kind, kind === 'crane' ? 214 : 145, 0)
     assert.ok(leader.ax > 0)
+  }
+})
+
+test('Science for AI opens with prose and keeps the three numbered figures', () => {
+  for (const root of ['', 'en/']) {
+    const html = read(root + 'blog/s4ai/index.html')
+    assert.match(html, /class="prose">\s*<p>/)
+    assert.doesNotMatch(html, /cover\.webp/)
+    assert.deepEqual(
+      Array.from(html.matchAll(/<img[^>]* src="\/posts\/s4ai\/(.+?)"/g), (m) => m[1]),
+      ['pfg.png', 'ebm.png', 'diffevo.png'],
+    )
+  }
+})
+
+test('The overhead camera keeps a constant ground scale at every point and resizes continuously', () => {
+  for (const width of [320, 390, 800, 1119, 1120, 1440, 1920]) {
+    const view = perspective(width, 0, 482)
+    for (const [x, y] of [
+      [0, 0],
+      [90, 75],
+      [150, 350],
+    ]) {
+      const a = view.place(x, y),
+        b = view.place(x + 10, y),
+        c = view.place(x, y + 10)
+      assert.ok(Math.abs(Math.hypot(a.x - b.x, a.y - b.y) - view.k * 10) < 1e-6)
+      assert.ok(Math.abs(Math.hypot(a.x - c.x, a.y - c.y) - view.k * 10) < 1e-6)
+      const next = perspective(width + 1, 0, 482).place(x, y)
+      assert.ok(Math.hypot(next.x - a.x, next.y - a.y) < 5)
+    }
+  }
+})
+
+test('Each reach has a repeatable colony that forages locally around bamboo shoots', () => {
+  const root = valley('blog/s4ai/').seed
+  let previous
+  for (const n of [0, 1, 9, 30]) {
+    const seed = patchSeed(root, n)
+    const model = colony(seed, 38)
+    assert.deepEqual(model.shoots, colony(seed, 38).shoots)
+    assert.notDeepEqual(model.shoots, previous)
+    previous = model.shoots
+    const start = model.ants.map((a) => a.loaded)
+    let changed = false
+    for (let i = 0; i < 450; i++) {
+      model.advance(0.05)
+      for (const [j, a] of model.ants.entries()) {
+        if (a.loaded !== start[j]) changed = true
+        assert.ok(a.x > 0 && a.x < patch.width && a.y > 0 && a.y < patch.length)
+        for (const r of model.shoots) assert.ok(Math.hypot(a.x - r.x, a.y - r.y) >= r.r + 7.99)
+      }
+    }
+    assert.ok(changed)
   }
 })

@@ -62,18 +62,29 @@ ${
 ${article ? '<link rel="stylesheet" href="/math/katex.min.css">' : ''}
 <link rel="stylesheet" href="/style.css">
 <script defer src="/site.js"></script>
-<link rel="modulepreload" href="/states.js">
+${
+  article
+    ? '<link rel="modulepreload" href="/ants.js"><link rel="modulepreload" href="/grove.js"><script type="module" src="/trail.js"></script>'
+    : `<link rel="modulepreload" href="/states.js">
 <link rel="modulepreload" href="/river.js">
 <link rel="modulepreload" href="/landscape.js">
-<script type="module" src="/flight.js"></script>
+<script type="module" src="/flight.js"></script>`
+}
 </head>
-<body id="top">
-<div class="sky" aria-hidden="true">
+<body id="top"${article ? ' class="in-grove"' : ''}>
+${
+  article
+    ? `<div class="grove" aria-hidden="true">
+  <canvas class="bamboo" data-seed="${seed}"></canvas>
+  <canvas class="foragers"></canvas>
+</div>`
+    : `<div class="sky" aria-hidden="true">
   ${skyLight}
   <div class="land"><canvas class="river" data-seed="${seed}"></canvas><noscript><img src="/${file}" alt=""></noscript></div>
   <noscript><img class="still" src="/art/birds.svg" alt=""></noscript>
   <canvas class="birds"></canvas>
-</div>
+</div>`
+}
 <a class="skip" href="#main">${t('跳至正文', 'Skip to content')}</a>
 <header class="mast">
   <a href="${root}" class="brand" aria-label="${site.site}"><span aria-hidden="true">${mark}</span>${site.site}</a>

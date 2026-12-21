@@ -11,8 +11,6 @@ tags:
 - AI
 ---
 
-![Physics and artificial intelligence](cover.webp)
-
 Looking back at the development of artificial intelligence in recent years, Diffusion Models [^DDPM] and Transformers [^att] stand out as two undisputed milestones. Notably, the core intuitions behind both technologies originated outside the field of AI: Diffusion Models draw from research on particle diffusion and reverse diffusion in non-equilibrium statistical physics, while the attention mechanism—the foundation of the Transformer—corresponds directly to the process of selective attention in human cognitive psychology.
 
 [^DDPM]: Ho, J., Jain, A., & Abbeel, P. (2020). Denoising diffusion probabilistic models. Advances in neural information processing systems, 33, 6840-6851.
