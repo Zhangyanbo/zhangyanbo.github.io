@@ -134,8 +134,41 @@ function depth() {
       `<rect x="${24 + i * 6}" y="33" width="64" height="64" fill="none" stroke="${i === 24 ? red : ink}" stroke-width="${i === 24 ? 3 : 1}" transform="skewY(-18) translate(0 ${fmt(18 + 1.95 * i)})"/>`,
   )
 }
+function rings() {
+  // Annual growth rings share the same grain, with small variations in width.
+  let radius = 9
+  const rand = random(821)
+  return (
+    times(24, (i) => {
+      radius += 2.8 + 2.5 * rand()
+      const d = times(120, (j) => {
+        const a = (2 * Math.PI * j) / 120
+        const grain = 0.067 * Math.sin(3 * a + i / 15) + 0.032 * Math.sin(7 * a - i / 10)
+        const r = radius * (1 + grain + 0.013 * Math.cos(11 * a)) + 0.45 * rand()
+        return (j ? 'L' : 'M') + fmt(91 + 1.14 * r * Math.cos(a)) + ' ' + fmt(61 + r * Math.sin(a))
+      })
+      return line(d + 'Z', fmt(0.6 + rand() * 0.9))
+    }) + dot(91, 61, 7, red)
+  )
+}
+function observer() {
+  const ridges = times(17, (i) => {
+    const y = 64 + i * 4.4
+    const left = fmt(y - 39 * Math.cos(i * 0.14))
+    const right = fmt(y + 31 * Math.cos(0.12 * i))
+    return line(`M-12 ${fmt(y)} Q36 ${left} 108 ${fmt(y + 7)} T242 ${right}`, 1)
+  })
+  const bird = inkPath(traceSwallow, 0.45, 0.35, 0.1)
+  return (
+    ridges +
+    dot(160, 33, 13, red) +
+    `<path d="${bird}" transform="translate(104 41) rotate(-28) scale(1.12)"/>`
+  )
+}
 export function prints() {
   return {
+    observer: svg(220, 130, observer(), '#f1efe9'),
+    rings: svg(220, 130, rings(), '#f3f2ee'),
     field: svg(220, 130, field(), '#f1efe9'),
     tree: svg(220, 130, tree(110, 140, 43, 7, -Math.PI / 2), '#f3f2ee'),
     diffusion: svg(220, 130, diffusion(), '#f1f0eb'),

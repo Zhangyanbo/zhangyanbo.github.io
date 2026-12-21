@@ -68,7 +68,7 @@ art: field
 ![图注](example.png)
 ```
 
-插图放在文章目录中。二级标题会生成目录。行间公式用单独成行的双美元符号包围。缩略图可用 `field`、`tree`、`depth`、`diffusion`。在 `site.yaml` 的 `featured` 数组中填入目录名即可推荐文章，未列入的其他文章按日期排在其后。首页下方和研究页共用一份论文列表。
+插图放在文章目录中。二级标题会生成目录。行间公式用单独成行的双美元符号包围。缩略图可用 `field`、`tree`、`depth`、`diffusion`、`rings`、`observer`。在 `site.yaml` 的 `featured` 数组中填入目录名即可推荐文章，未列入的其他文章按日期排在其后。首页下方和研究页共用一份论文列表。
 
 ## 发布到 GitHub Pages
 
