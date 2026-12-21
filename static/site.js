@@ -5,12 +5,17 @@ window.addEventListener('scroll', updateMast, { passive: true })
 
 const theme = document.querySelector('.theme')
 const root = document.documentElement
+const systemTheme = matchMedia('(prefers-color-scheme: dark)')
+const syncTheme = () => {
+  root.dataset.theme = systemTheme.matches ? 'dark' : 'light'
+}
+systemTheme.addEventListener('change', syncTheme)
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted) syncTheme()
+})
 theme.hidden = false
 theme.onclick = () => {
   root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'
-  try {
-    localStorage.setItem('theme', root.dataset.theme)
-  } catch {}
 }
 
 const dialog = document.querySelector('dialog')

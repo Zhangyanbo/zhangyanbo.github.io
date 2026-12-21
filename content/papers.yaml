@@ -4,7 +4,7 @@
   - Yanbo Zhang
   - Michael Levin
   date: '2026-07-20'
-  venue: arXiv
+  venue: ICLR
   paper: https://arxiv.org/abs/2607.18433
   summary: What makes an experience worth learning from? We estimate how much structure an observer can
     extract from a sequence with a fixed computational budget. We use this measure to study patterns in
@@ -21,6 +21,37 @@
   summary: Can two systems communicate without a shared internal language? We use a game as common ground.
     We train linear interfaces around systems with fixed internal dynamics, then test whether their actions
     in the game can convey the meaning of an instruction.
+- id: hades
+  title: Heuristically Adaptive Diffusion-Model Evolutionary Strategy
+  authors:
+  - Benedikt Hartl
+  - Yanbo Zhang
+  - Hananel Hazan
+  - Michael Levin
+  date: '2026-03-07'
+  venue: Advanced Science
+  equal: 3
+  code: https://github.com/bhartl/CondEvo
+  paper: https://advanced.onlinelibrary.wiley.com/doi/10.1002/advs.202511537
+  abstract: 'Diffusion Models represent a significant advancement in generative modeling, employing a
+    dual-phase process that first degrades domain-specific information via Gaussian noise and restores
+    it through a trainable model. This framework enables pure noise-to-data generation and modular reconstruction
+    of, images or videos. Concurrently, evolutionary algorithms employ optimization methods inspired by
+    biological principles to refine sets of numerical parameters encoding potential solutions to rugged
+    objective functions. Our research reveals a fundamental connection between diffusion models and evolutionary
+    algorithms through their shared underlying generative mechanisms: both methods generate high-quality
+    samples via iterative refinement on random initial distributions. By employing deep learning-based
+    diffusion models as generative models across diverse evolutionary tasks and iteratively refining diffusion
+    models with heuristically acquired databases, we can iteratively sample potentially better-adapted
+    offspring parameters, integrating them into successive generations of the diffusion model. This approach
+    achieves efficient convergence toward high-fitness parameters while maintaining explorative diversity.
+    Diffusion models introduce enhanced memory capabilities into evolutionary algorithms, retaining historical
+    information across generations and leveraging subtle data correlations to generate refined samples.
+    We elevate evolutionary algorithms from procedures with shallow heuristics to frameworks with deep
+    memory. By deploying classifier-free guidance for conditional sampling at the parameter level, we
+    achieve precise control over evolutionary search dynamics to further specific genotypical, phenotypical,
+    or population-wide traits. Our framework marks a major heuristic and algorithmic transition, offering
+    increased flexibility, precision, and control in evolutionary optimization processes.'
 - id: equilibrium-flow
   title: 'Equilibrium flow: From Snapshots to Dynamics'
   authors:
@@ -120,37 +151,6 @@
     raising questions about open-ended evolution and potentially utilizing non-Gaussian or discrete diffusion
     models in the context of Diffusion Evolution.'
   figure: diff-evo.jpg
-- id: hades
-  title: Heuristically Adaptive Diffusion-Model Evolutionary Strategy
-  authors:
-  - Benedikt Hartl
-  - Yanbo Zhang
-  - Hananel Hazan
-  - Michael Levin
-  date: '2024-11-20'
-  venue: arXiv
-  equal: 3
-  code: https://github.com/bhartl/CondEvo
-  paper: https://arxiv.org/abs/2411.13420
-  abstract: 'Diffusion Models represent a significant advancement in generative modeling, employing a
-    dual-phase process that first degrades domain-specific information via Gaussian noise and restores
-    it through a trainable model. This framework enables pure noise-to-data generation and modular reconstruction
-    of, images or videos. Concurrently, evolutionary algorithms employ optimization methods inspired by
-    biological principles to refine sets of numerical parameters encoding potential solutions to rugged
-    objective functions. Our research reveals a fundamental connection between diffusion models and evolutionary
-    algorithms through their shared underlying generative mechanisms: both methods generate high-quality
-    samples via iterative refinement on random initial distributions. By employing deep learning-based
-    diffusion models as generative models across diverse evolutionary tasks and iteratively refining diffusion
-    models with heuristically acquired databases, we can iteratively sample potentially better-adapted
-    offspring parameters, integrating them into successive generations of the diffusion model. This approach
-    achieves efficient convergence toward high-fitness parameters while maintaining explorative diversity.
-    Diffusion models introduce enhanced memory capabilities into evolutionary algorithms, retaining historical
-    information across generations and leveraging subtle data correlations to generate refined samples.
-    We elevate evolutionary algorithms from procedures with shallow heuristics to frameworks with deep
-    memory. By deploying classifier-free guidance for conditional sampling at the parameter level, we
-    achieve precise control over evolutionary search dynamics to further specific genotypical, phenotypical,
-    or population-wide traits. Our framework marks a major heuristic and algorithmic transition, offering
-    increased flexibility, precision, and control in evolutionary optimization processes.'
 - id: macro-net
   title: A Relational Macrostate Theory Guides Artificial Intelligence to Learn Macro and Design Micro
   authors:

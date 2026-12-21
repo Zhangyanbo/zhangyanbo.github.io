@@ -11,11 +11,17 @@ const date = (post, lang) =>
     timeZone: 'UTC',
   }).format(new Date(post.date))
 
+// The root is English. Keep existing article and publication URLs in both languages.
+export function localizedPath(lang, path = '') {
+  if (!path || path === '404.html') return (lang === 'en' ? '' : 'zh/') + path
+  return (lang === 'en' ? 'en/' : '') + path
+}
+
 export function templates(site, lang) {
   const zh = lang === 'zh',
     other = zh ? 'en' : 'zh'
   const t = (cn, en) => (zh ? cn : en)
-  const root = zh ? '/' : '/en/'
+  const href = (path) => '/' + localizedPath(lang, path)
   const bio = site[lang]
   const home = t('首页', 'Home')
   const research = t('研究', 'Research')
@@ -30,9 +36,9 @@ export function templates(site, lang) {
   const ext = (url, text) => `<a href="${escape(url)}">${text}${icon('out')}</a>`
 
   function page(path, title, description, body, article = false, translated = true) {
-    const url = site.url + root + path
-    const { seed, file } = valley(root.slice(1) + path)
-    const alt = (zh ? '/en/' : '/') + (translated ? path : 'blog/')
+    const url = site.url + href(path)
+    const { seed, file } = valley(localizedPath(lang, path))
+    const alt = '/' + localizedPath(other, translated ? path : 'blog/')
     const pageTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.nameZh}`
     const theme = t('切换明暗主题', 'Toggle dark mode')
     const current = path.startsWith('publication/') ? 'research/' : path
@@ -41,6 +47,7 @@ export function templates(site, lang) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>${escape(pageTitle)}</title>
 <meta name="description" content="${escape(description)}">
 <meta property="og:title" content="${escape(pageTitle)}">
@@ -51,14 +58,14 @@ export function templates(site, lang) {
 <link rel="canonical" href="${url}">
 ${
   translated
-    ? `<link rel="alternate" hreflang="zh-CN" href="${site.url}/${path}">
-<link rel="alternate" hreflang="en" href="${site.url}/en/${path}">`
+    ? `<link rel="alternate" hreflang="zh-CN" href="${site.url}/${localizedPath('zh', path)}">
+<link rel="alternate" hreflang="en" href="${site.url}/${localizedPath('en', path)}">`
     : ''
 }
-<link rel="alternate" type="application/rss+xml" href="${root}blog/index.xml" title="${site.site}">
+<link rel="alternate" type="application/rss+xml" href="${href('blog/index.xml')}" title="${site.site}">
 <link rel="icon" href="/mark.svg">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/geist.woff2">
-<script>try {document.documentElement.dataset.theme=localStorage.getItem('theme')||'light'}catch{}</script>
+<script>document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'</script>
 ${article ? '<link rel="stylesheet" href="/math/katex.min.css">' : ''}
 <link rel="stylesheet" href="/style.css">
 <script defer src="/site.js"></script>
@@ -87,9 +94,9 @@ ${
 }
 <a class="skip" href="#main">${t('跳至正文', 'Skip to content')}</a>
 <header class="mast">
-  <a href="${root}" class="brand" aria-label="${site.site}"><span aria-hidden="true">${mark}</span>${site.site}</a>
+  <a href="${href()}" class="brand" aria-label="${site.site}"><span aria-hidden="true">${mark}</span>${site.site}</a>
   <nav aria-label="${t('网站导航', 'Site navigation')}">
-    ${nav.map(([key, label]) => `<a href="${root}${key}"${(key ? current.startsWith(key) : !current) ? ' aria-current="page"' : ''}>${label}</a>`).join('')}
+    ${nav.map(([key, label]) => `<a href="${href(key)}"${(key ? current.startsWith(key) : !current) ? ' aria-current="page"' : ''}>${label}</a>`).join('')}
     <a class="locale" href="${alt}" lang="${other}" hreflang="${other}" aria-label="${t('English', '切换到中文')}">${t('EN', '中')}</a>
     <button class="theme" aria-label="${theme}" title="${theme}" hidden>${icon('moon')}${icon('sun')}</button>
   </nav>
@@ -97,7 +104,7 @@ ${
 <main id="main">${body}</main>
 <footer class="wrap foot"><span>© ${new Date().getFullYear()} ${site.name}</span>
   <a class="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/">CC BY-NC-ND 4.0</a>
-  <a href="${root}blog/index.xml">RSS</a><a href="#top" aria-label="${t('回到顶部', 'Back to top')}">${icon('up')}</a>
+  <a href="${href('blog/index.xml')}">RSS</a><a href="#top" aria-label="${t('回到顶部', 'Back to top')}">${icon('up')}</a>
 </footer>
 </body></html>`
   }
@@ -106,7 +113,7 @@ ${
     return `<ul class="stories">${posts
       .map(
         (post) => `<li>
-      <a class="story" href="${root}blog/${post.slug}/">
+      <a class="story" href="${href('blog/')}${post.slug}/">
         <img src="/art/${post.art || 'field'}.svg" alt="" width="220" height="130">
         <span class="story-copy"><strong>${escape(post.title)}</strong><span>${escape(post.deck || post.summary)}</span></span>
         <time datetime="${post.date}">${post.date.replaceAll('-', '.')}</time>
@@ -137,7 +144,7 @@ ${
         <div class="identity"><h1>${site.name}<span lang="zh">${site.nameZh}</span></h1>
         <p class="role">${inline(bio.position).replace(' · ', '<span class="separator"> · </span>')}</p></div>
         <img class="portrait" alt="${site.name}" width="640" height="640" src="/yanbo.webp" fetchpriority="high">
-        <p class="bio">${inline(bio.bio)} <a class="more" href="${root}research/">${t('研究方向', 'My research')}${icon('arrow')}</a></p>
+        <p class="bio">${inline(bio.bio)} <a class="more" href="${href('research/')}">${t('研究方向', 'My research')}${icon('arrow')}</a></p>
         <div class="contact">${Object.entries(site.links)
           .map(
             ([key, url]) =>
@@ -146,7 +153,7 @@ ${
           .join('')}</div>
       </section>
       <section class="featured"><div class="section-top"><h2>${t('博客文章', 'Writing')}</h2>
-        <a href="${root}blog/">${all}${icon('arrow')}</a></div>${list(writing)}</section>
+        <a href="${href('blog/')}">${all}${icon('arrow')}</a></div>${list(writing)}</section>
       ${publications(papers)}
     </div>`,
     )
@@ -159,7 +166,7 @@ ${
       posts.map((p) => p.title).join(' · '),
       `
       <div class="wrap inside"><div class="section-top"><h1>${blog}</h1>
-      <a href="${root}blog/index.xml">${t('订阅 RSS', 'RSS feed')}${icon('out')}</a></div>
+      <a href="${href('blog/index.xml')}">${t('订阅 RSS', 'RSS feed')}${icon('out')}</a></div>
       ${list(posts)}</div>`,
     )
   }
@@ -174,7 +181,7 @@ ${
       `
       <article class="essay">
         <header class="paper-head">
-          <a class="back" href="${root}blog/">${icon('back')}${all}</a>
+          <a class="back" href="${href('blog/')}">${icon('back')}${all}</a>
           <h1>${escape(post.title)}</h1>
           <p>${escape(post.summary)}</p>
           <dl>
@@ -194,7 +201,7 @@ ${
         </div>
         <div class="reading-end">
           ${post.links ? `<div class="resources">${post.links.map((link) => ext(link.url, link.type === 'code' ? t('代码', 'Code') : t('论文', 'Paper'))).join('')}</div>` : ''}
-          <a href="${root}blog/${next.slug}/"><small>${t('继续阅读', 'Read next')}</small><strong>${escape(next.title)} ${icon('arrow')}</strong></a>
+          <a href="${href('blog/')}${next.slug}/"><small>${t('继续阅读', 'Read next')}</small><strong>${escape(next.title)} ${icon('arrow')}</strong></a>
         </div>
       </article>
       <dialog aria-label="${t('查看插图', 'Figure viewer')}"><button aria-label="${t('关闭', 'Close')}">${icon('close')}</button><img alt=""></dialog>`,
@@ -223,7 +230,7 @@ ${
           .map(
             (p) => `<li>
           <div class="venue">${year(p)}<span>${escape(p.venue)}</span></div>
-          <div><h3><a href="${root}publication/${p.id}/">${escape(p.title)}</a></h3>
+          <div><h3><a href="${href('publication/')}${p.id}/">${escape(p.title)}</a></h3>
           <p>${authors(p)}</p>${resources(p)}</div></li>`,
           )
           .join('')}</ul></section>`
@@ -253,7 +260,7 @@ ${
       (paper.abstract || paper.summary).slice(0, 175),
       `
       <article class="paper-head publication">
-        <a class="back" href="${root}research/#papers">${icon('back')}${t('全部论文', 'Publications')}</a>
+        <a class="back" href="${href('research/')}#papers">${icon('back')}${t('全部论文', 'Publications')}</a>
         <h1>${escape(paper.title)}</h1><p>${authors(paper)}</p>
         ${paper.equal ? `<small>* ${t('共同贡献', 'Equal contribution')}</small>` : ''}
         <div class="publication-meta"><span>${escape(paper.venue)} · ${paper.date.slice(0, 4)}</span>${resources(paper)}</div>

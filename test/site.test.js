@@ -40,20 +40,45 @@ test('Publication records and both translations are on the site', () => {
   const config = parse(readFileSync('content/site.yaml', 'utf8'))
   const papers = parse(readFileSync('content/papers.yaml', 'utf8'))
   for (const root of ['', 'en/']) {
-    const home = read(root + 'index.html')
-    assert.ok(home.includes('<link rel="canonical" href="' + config.url + '/' + root + '">'))
+    const homePath = root ? '' : 'zh/'
+    const home = read(homePath + 'index.html')
+    assert.ok(home.includes('<link rel="canonical" href="' + config.url + '/' + homePath + '">'))
+    assert.ok(home.includes('<html lang="' + (root ? 'en' : 'zh-CN') + '">'))
+    assert.ok(home.includes('class="locale" href="' + (root ? '/zh/' : '/') + '"'))
+    const research = read(root + 'research/index.html')
+    assert.ok(research.includes('href="/' + homePath + '" class="brand"'))
     for (const slug of config.featured)
       if (existsSync('content/posts/' + slug + '/' + (root ? 'en' : 'zh') + '.md'))
         assert.ok(home.includes('href="/' + root + 'blog/' + slug + '/"'))
     assert.ok(home.indexOf('class="profile"') < home.indexOf('class="stories"'))
     assert.ok(home.indexOf('class="stories"') < home.indexOf('id="papers"'))
     for (const p of papers) {
-      assert.ok(home.includes('href="/' + root + 'publication/' + p.id + '/"'))
+      const link = 'href="/' + root + 'publication/' + p.id + '/"'
+      const year = p.date.slice(0, 4)
+      for (const listing of [home, research]) {
+        const entry = listing.split('<li>').find((item) => item.includes(link))
+        assert.ok(entry?.includes(year + '<span>' + p.venue + '</span>'), p.id)
+      }
       const paper = read(root + 'publication/' + p.id + '/index.html')
       assert.ok(paper.includes(p.paper))
+      assert.ok(paper.includes('<span>' + p.venue + ' · ' + year + '</span>'))
       assert.ok(read('papers/' + p.id + '.bib').startsWith('@'))
     }
   }
+})
+
+test('The root serves English directly and all pages follow system appearance', () => {
+  assert.ok(read('en/index.html').includes('content="0;url=/"'))
+  assert.ok(read('Zhangyanbo/zh/index.html').includes('content="0;url=/zh/"'))
+  assert.ok(read('Zhangyanbo/en/index.html').includes('content="0;url=/"'))
+  for (const path of pages) {
+    const html = read(path)
+    if (html.includes('http-equiv="refresh"')) continue
+    const init = html.indexOf("matchMedia('(prefers-color-scheme: dark)')")
+    assert.ok(init >= 0 && init < html.indexOf('href="/style.css"'), path)
+    assert.doesNotMatch(html, /localStorage/)
+  }
+  assert.doesNotMatch(read('site.js'), /localStorage/)
 })
 
 test('Markdown math, figures and references survive rendering', () => {

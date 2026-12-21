@@ -2,7 +2,7 @@ import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } fro
 import { dirname } from 'node:path'
 import { parse } from 'yaml'
 import { read, render, post, escape } from './markdown.js'
-import { templates } from './templates.js'
+import { localizedPath, templates } from './templates.js'
 import { initialStates } from './initial.js'
 import { panorama, valley } from './terrain.js'
 import { flight, prints, mark } from './art.js'
@@ -81,7 +81,9 @@ for (const lang of ['zh', 'en']) {
     }))
     .sort((a, b) => b.date.localeCompare(a.date))
   const overview = render(read(`content/research.${lang}.md`), lang).html
-  output(root, ui.index(posts, papers))
+  const home = localizedPath(lang)
+  output(home, ui.index(posts, papers))
+  const sectionStart = paths.length
   output(root + 'blog/', ui.archive(posts))
   output(root + 'research/', ui.work(papers, overview))
   posts.forEach((p, i) =>
@@ -89,14 +91,14 @@ for (const lang of ['zh', 'en']) {
   )
   for (const paper of papers) output(root + 'publication/' + paper.id + '/', ui.publication(paper))
   write(
-    root + '404.html',
+    localizedPath(lang, '404.html'),
     ui.page(
       '404.html',
       '404',
       'Page not found',
       `
     <div class="wrap inside"><h1>404</h1><p>没有找到这个页面。 Page not found.</p>
-    <a href="/">回到首页</a> · <a href="/en/">Home</a></div>`,
+    <a href="/zh/">回到首页</a> · <a href="/">Home</a></div>`,
     ),
   )
 
@@ -137,13 +139,14 @@ for (const lang of ['zh', 'en']) {
   for (const [from, to] of Object.entries(aliases)) {
     if (/^(tags|project|publication_types)\//.test(from)) aliases[from + 'page/1/'] = to
   }
-  for (const [from, to] of Object.entries(aliases)) redirect(root + from, '/' + root + to)
+  for (const [from, to] of Object.entries(aliases)) redirect(root + from, '/' + localizedPath(lang, to))
   // Both the user site and a legacy project Pages deployment can serve these files.
   const variants = lang === 'zh' ? ['zh/', 'Zhangyanbo/zh/', 'Zhangyanbo/'] : ['Zhangyanbo/en/']
   for (const base of variants) {
-    for (const path of paths.filter((p) => p.startsWith('en/') === (lang === 'en')))
-      redirect(base + path.slice(root.length), '/' + path)
-    for (const [from, to] of Object.entries(aliases)) redirect(base + from, '/' + root + to)
+    if (base !== home) redirect(base, base === 'Zhangyanbo/' ? '/' : '/' + home)
+    for (const path of paths.slice(sectionStart)) redirect(base + path.slice(root.length), '/' + path)
+    for (const [from, to] of Object.entries(aliases))
+      redirect(base + from, '/' + localizedPath(lang, to))
     for (const p of papers)
       copy('content/papers/' + p.id + '.bib', base + 'publication/' + p.id + '/cite.bib')
   }
@@ -152,7 +155,8 @@ for (const lang of ['zh', 'en']) {
     for (const name of ['index.xml', 'blog/index.xml']) write(base + name, feed(root, posts))
   }
 }
-for (const route of [...paths, '404.html', 'en/404.html']) {
+redirect('en/', '/')
+for (const route of [...paths, '404.html', 'zh/404.html']) {
   if (/^(en\/)?blog\/[^/]+\/$/.test(route)) continue
   const { seed, file } = valley(route)
   write(file, panorama(seed))
