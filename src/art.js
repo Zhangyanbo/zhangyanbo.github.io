@@ -165,8 +165,18 @@ function observer() {
     `<path d="${bird}" transform="translate(104 41) rotate(-28) scale(1.12)"/>`
   )
 }
+function viaNegativa() {
+  // The breaks in the hatching describe a circle without drawing its outline.
+  const strokes = times(51, (i) => {
+    const y = (i - 25) * 5
+    const x = fmt(Math.sqrt(Math.max(0, 42 ** 2 - y ** 2)))
+    return line(`M-130 ${y}H${-x}M${x} ${y}H130`, 1.35)
+  })
+  return `<g transform="translate(110 65) rotate(-32)">${strokes}</g>` + dot(110, 65, 9, red)
+}
 export function prints() {
   return {
+    'via-negativa': svg(220, 130, viaNegativa(), '#f3f2ee'),
     observer: svg(220, 130, observer(), '#f1efe9'),
     rings: svg(220, 130, rings(), '#f3f2ee'),
     field: svg(220, 130, field(), '#f1efe9'),
