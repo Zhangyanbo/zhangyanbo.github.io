@@ -1,0 +1,429 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync, readdirSync, existsSync } from 'node:fs'
+import { river, projectWorld } from '../static/river.js'
+import { createSchool, swim } from '../static/school.js'
+import { projectFish, waterPointer } from '../static/fish.js'
+import { airState, waterState } from '../dist/states.js'
+import { projectBird, pointerRay, location, populateAir, initialAir } from '../static/air.js'
+import { createFlock, step } from '../static/flock.js'
+import { parse } from 'yaml'
+import { valley } from '../src/terrain.js'
+
+const files = readdirSync('dist', { recursive: true })
+const read = (path) => readFileSync('dist/' + path, 'utf8')
+const pages = files.filter((path) => path.endsWith('.html'))
+const index = (path) => (path.endsWith('/') ? path + 'index.html' : path)
+
+test('Local links, figures, downloads and in-page anchors resolve', () => {
+  const missing = []
+  for (const path of pages) {
+    const html = read(path)
+    for (const [, attr] of html.matchAll(/\b(?:href|src)="([^"]+)"/g)) {
+      if (!/^(\/|#)/.test(attr)) continue
+      const url = new URL(attr, 'http://localhost/' + path)
+      const key = index(decodeURIComponent(url.pathname)).slice(1)
+      if (
+        !existsSync('dist/' + key) ||
+        (url.hash && !read(key).includes('id="' + decodeURIComponent(url.hash.slice(1)) + '"'))
+      ) {
+        missing.push([path, attr])
+      }
+    }
+  }
+  assert.deepEqual(missing, [])
+})
+
+test('Publication records and both translations are on the site', () => {
+  const config = parse(readFileSync('content/site.yaml', 'utf8'))
+  const papers = parse(readFileSync('content/papers.yaml', 'utf8'))
+  for (const root of ['', 'en/']) {
+    const home = read(root + 'index.html')
+    assert.ok(home.includes('<link rel="canonical" href="' + config.url + '/' + root + '">'))
+    for (const slug of config.featured)
+      if (existsSync('content/posts/' + slug + '/' + (root ? 'en' : 'zh') + '.md'))
+        assert.ok(home.includes('href="/' + root + 'blog/' + slug + '/"'))
+    assert.ok(home.indexOf('class="profile"') < home.indexOf('class="stories"'))
+    assert.ok(home.indexOf('class="stories"') < home.indexOf('id="papers"'))
+    for (const p of papers) {
+      assert.ok(home.includes('href="/' + root + 'publication/' + p.id + '/"'))
+      const paper = read(root + 'publication/' + p.id + '/index.html')
+      assert.ok(paper.includes(p.paper))
+      assert.ok(read('papers/' + p.id + '.bib').startsWith('@'))
+    }
+  }
+})
+
+test('Markdown math, figures and references survive rendering', () => {
+  for (const dir of readdirSync('content/posts', { withFileTypes: true }).filter((d) =>
+    d.isDirectory(),
+  )) {
+    for (const lang of ['zh', 'en']) {
+      const file = 'content/posts/' + dir.name + '/' + lang + '.md'
+      if (!existsSync(file)) continue
+      const src = readFileSync(file, 'utf8')
+      const html = read((lang === 'zh' ? '' : 'en/') + 'blog/' + dir.name + '/index.html')
+      assert.doesNotMatch(html, /katex-error|\{\{%|&lt;aside&gt;/)
+      if (src.includes('\n$$\n')) assert.ok(html.includes('class="katex"'))
+      if (src.includes('![')) assert.ok(html.includes('<img '))
+      if (/^\[\^[^\]]+\]:/m.test(src)) assert.match(html, /class="footnotes"/)
+    }
+  }
+})
+
+test('All former site pages redirect to existing pages on the new domain', () => {
+  assert.match(read('Zhangyanbo/index.html'), /content="0;url=\/"/)
+  assert.match(read('Zhangyanbo/zh/blog/index.html'), /content="0;url=\/blog\/"/)
+  for (const path of pages.filter((p) => p.startsWith('Zhangyanbo/'))) {
+    const html = read(path)
+    const target = html.match(/content="0;url=([^"]+)"/)?.[1]
+    assert.ok(target && target.startsWith('/') && !target.startsWith('/Zhangyanbo/'), path)
+    assert.doesNotMatch(read(index(target.split('#')[0]).slice(1)), /http-equiv="refresh"/)
+  }
+})
+
+test('Private sources stay out of the public bundle', () => {
+  assert.ok(!files.some((f) => /(^|\/)(main\.pdf|\.legacy|\.git|\.DS_Store)$|\.(md|yaml|yml)$/.test(f)))
+  for (const p of pages) assert.doesNotMatch(read(p), /localhost|127\.0\.0\.1|main\.pdf|HugoBlox/)
+})
+
+function seeded(seed) {
+  return () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32
+}
+
+const scene = { width: 1440, height: 1280 }
+
+test('Flight wraps on the horizontal and depth axes, but turns back vertically', () => {
+  for (const sign of [-1, 1]) {
+    const b = createFlock(scene, seeded(37))[0]
+    const { width, height, depth } = b.world
+    const start = (size) => (sign > 0 ? size - 0.05 : 0.05)
+    Object.assign(b, {
+      x: start(width),
+      y: start(height),
+      z: start(depth),
+      vx: 32 * sign,
+      vy: 32 * sign,
+      vz: 32 * sign,
+    })
+    step([b], 1 / 30)
+    assert.ok(Math.abs(b.y - start(height)) < 3 && sign * b.vy < 0)
+    for (const [position, size, v] of [
+      [b.x, width, b.vx],
+      [b.z, depth, b.vz],
+    ]) {
+      assert.ok(sign > 0 ? position < 3 : position > size - 3)
+      assert.ok(sign * v > 0)
+    }
+  }
+})
+
+test('Boids respond to neighbors across seams, but ignore distant birds in depth', () => {
+  const run = (offset, dz) => {
+    const [a, b] = createFlock(scene, seeded(11))
+    const { width, height, depth } = a.world
+    Object.assign(a, { x: offset + 4, y: 304, z: offset + 4 })
+    Object.assign(b, {
+      x: (offset + width - 4) % width,
+      y: 296,
+      z: (offset + depth + dz) % depth,
+    })
+    step([a, b], 1 / 30)
+    return [a.ax, a.ay, a.az]
+  }
+  assert.deepEqual(run(0, -4), run(200, -4))
+  const near = run(0, -4),
+    far = run(0, 220)
+  assert.ok(near.every((a, i) => a > far[i]))
+})
+
+const viewport = { width: 1440, height: 720, bottom: 720, camera: 0 }
+
+function atWorldPoint(x, elevation, z) {
+  const [b] = createFlock(initialAir, seeded(33), airState)
+  const unit = b.world.height / 2
+  const origin = location({ ...b, z: 0 })
+  return Object.assign(b, {
+    x: b.world.width / 2 + x * unit,
+    y: b.world.height - elevation * unit,
+    z: (z - origin.z) * unit,
+  })
+}
+
+test('Birds and the river bank stay registered as the camera retreats and reverses', () => {
+  const terrain = river()
+  const z = -1.9
+  const bird = atWorldPoint(terrain.channel(z)[0], 0, z)
+  const fixed = location(bird)
+  const frames = [0, 0.4, 1.1, 0].map((camera) => {
+    const image = projectBird(bird, { ...viewport, camera })
+    let bank
+    terrain.render(camera, (row, ink, distance) => {
+      if (!bank && Math.abs(distance - (camera - z)) < 1e-8) bank = row
+    })
+    assert.ok(bank && image)
+    assert.ok(Math.hypot(image.x - bank[0], image.y - bank[1]) < 1e-8)
+    assert.deepEqual(location(bird), fixed)
+    return image
+  })
+  assert.ok(frames[0].span > frames[1].span && frames[1].span > frames[2].span)
+  assert.ok(frames[0].ink > frames[1].ink && frames[1].ink > frames[2].ink)
+  assert.deepEqual(frames[3], frames[0])
+})
+
+test('The same fixed flight volume covers the whole journey, with a near cutoff and distant mist', () => {
+  const travel = 9
+  const flock = populateAir(airState, travel)
+  assert.ok(flock[0].world.depth > flock[0].world.width)
+  for (const camera of [0, 3, 6, travel]) {
+    const birds = flock.filter((b) => projectBird(b, { ...viewport, camera })?.ink > 0.2)
+    assert.ok(birds.length > 25)
+  }
+  const bird = atWorldPoint(0.5, 0.73, -2)
+  const p = location(bird)
+  for (const distance of [-1, 0.5, 1, 5]) {
+    assert.equal(projectBird(bird, { ...viewport, camera: p.z + distance }), null)
+  }
+  assert.equal(projectBird(bird, { ...viewport, visibility: () => 0 }).ink, 0)
+  const mobile = { width: 390, bottom: 844, height: 473, camera: 1 }
+  const image = projectBird(bird, mobile)
+  const uv = projectWorld(p.x, p.elevation, mobile.camera - p.z)
+  assert.ok(Math.abs(image.x - (uv.x * 390) / 1440) < 1e-8)
+  assert.ok(Math.abs(image.y - (844 - 473 + (uv.y * 473) / 720)) < 1e-8)
+})
+
+test('Reflow extends the volume downstream while preserving every existing trajectory', () => {
+  let flock = populateAir(airState, 4)
+  for (const travel of [8, 9, 11]) {
+    step(flock, 1 / 30)
+    const depth = flock[0].world.depth
+    const before = flock.map(location)
+    const next = populateAir(airState, travel, flock)
+    assert.ok(next.length > flock.length)
+    assert.deepEqual(next.slice(0, flock.length).map(location), before)
+    assert.ok(next.slice(flock.length).every((b) => b.z >= depth))
+    assert.equal(populateAir(airState, 4, next), next)
+    flock = next
+  }
+})
+
+test('Pointer rays reach the bird at its actual depth and steer it away from the camera', () => {
+  for (const camera of [0, 1]) {
+    const view = { ...viewport, camera }
+    const b = atWorldPoint(0.5, 0.73, -2)
+    const control = atWorldPoint(0.5, 0.73, -2)
+    const image = projectBird(b, view)
+    const hit = pointerRay(b, image, view)
+    assert.ok(Math.hypot(hit.x - b.x, hit.y - b.y) < 1e-8)
+    step([b], 1 / 30, {
+      power: 1,
+      ray: (bird) => pointerRay(bird, { x: image.x + 15, y: image.y }, view),
+    })
+    step([control], 1 / 30)
+    assert.ok(b.vx < control.vx && b.vz < control.vz)
+  }
+})
+
+test('The preferred flight band allows occasional lower flights, without top-to-bottom jumps', () => {
+  const flock = createFlock(initialAir, seeded(1289312), airState)
+  const { width, height, depth } = flock[0].world
+  let high = 0,
+    low = 0
+  const columns = [0, 0, 0]
+  for (let i = 0; i < 720; i++) {
+    const before = flock.map((b) => b.y)
+    step(flock, 1 / 30)
+    for (const [j, b] of flock.entries()) {
+      assert.ok(Math.abs(b.y - before[j]) < 6)
+      assert.ok(b.x >= 0 && b.x < width && b.y >= 0 && b.y < height && b.z >= 0 && b.z < depth)
+      columns[Math.floor((b.x * 3) / width)]++
+      if (b.y < 0.6 * height) high++
+      else low++
+    }
+  }
+  assert.ok(high > low * 1.5 && low > 0.01 * (high + low))
+  assert.ok(columns.every((n) => n > 0.14 * (high + low)))
+})
+
+test('The top and bottom are not neighbors, even under the pointer', () => {
+  const run = (withNeighbor) => {
+    const [a, b] = createFlock(scene, seeded(19))
+    Object.assign(a, { x: 200, y: 3, z: 160 })
+    Object.assign(b, { x: 200, y: scene.height - 3, z: 160 })
+    step(withNeighbor ? [a, b] : [a], 1 / 30, withNeighbor ? { x: b.x, y: b.y, power: 1 } : null)
+    return [a.vx, a.vy, a.vz]
+  }
+  assert.deepEqual(run(true), run(false))
+})
+
+test('Every non-redirect page gets the landscape, sticky navigation and its own stable seed', () => {
+  const seeds = new Set()
+  for (const path of pages) {
+    const html = read(path)
+    if (html.includes('http-equiv="refresh"')) continue
+    const { seed, file } = valley(path.replace(/index\.html$/, ''))
+    assert.ok(!seeds.has(seed), path)
+    seeds.add(seed)
+    assert.ok(html.includes('data-seed="' + seed + '"'), path)
+    assert.ok(html.includes('src="/' + file + '"'), path)
+    assert.ok(html.includes('src="/flight.js"') && html.includes('<header class="mast">'), path)
+    assert.match(html, /<body[^>]*>\s*<div class="sky" aria-hidden="true">/)
+    assert.doesNotMatch(html, /data-(play|pause)|<video|__preview/)
+    for (const name of ['daylight', 'moonlight', 'sky-light'])
+      assert.ok(html.includes('class="' + name + '"'))
+    assert.ok(html.includes('url(#vapour)'))
+  }
+  assert.ok(seeds.has(0))
+  assert.ok(seeds.size >= 32)
+})
+
+test('A fixed seed reproduces mountains and banks, including the water used by fish', () => {
+  const sample = (seed) => {
+    const model = river(seed)
+    const frame = []
+    model.render(0, (row, ink, d) => {
+      const [left, right] = model.channel(-d)
+      const bank = row[4] < row[0] ? left : right
+      assert.ok(Math.abs(projectWorld(bank, 0, d).x - row[0]) < 1e-8)
+      frame.push([row[0], row.at(-3)])
+    })
+    return frame
+  }
+  const a = valley('blog/s4ai/').seed
+  const b = valley('research/').seed
+  assert.deepEqual(sample(a), sample(a))
+  assert.notDeepEqual(sample(a), sample(b))
+})
+
+test('The camera can preload, jump or reverse without changing a river reach', () => {
+  const model = river()
+  function survey(camera) {
+    const points = []
+    model.render(camera, (row, ink) => points.push([row[0], row[1], row[5], ink]))
+    return points
+  }
+  const first = survey(0)
+  assert.ok(first[0][3] < first.at(-1)[3])
+  assert.ok(model.preload(0, 1, 5))
+  assert.notDeepEqual(survey(80), first)
+  model.preload(80, -1, 10)
+  assert.deepEqual(survey(0), first)
+  const centers = Array.from({ length: 120 }, (_, i) => {
+    const [a, b] = model.channel(i * 0.08)
+    assert.ok(b - a > 0.5)
+    return (a + b) / 2
+  })
+  assert.ok(Math.max(...centers) - Math.min(...centers) > 0.33)
+  assert.doesNotMatch(read('art/valley.svg'), /NaN|Infinity|undefined/)
+})
+
+test('Warm starts retain local alignment and multiple simultaneous flight directions', () => {
+  const flock = createFlock(initialAir, seeded(37), airState)
+  let pairwise = 0
+  for (const b of flock) {
+    let min = Infinity,
+      nearest
+    for (const c of flock) {
+      if (c === b || b.kind !== c.kind) continue
+      const d = (c.x - b.x) ** 2 + (c.y - b.y) ** 2 + (c.z - b.z) ** 2
+      if (d < min) {
+        min = d
+        nearest = c
+      }
+    }
+    const c = nearest
+    pairwise +=
+      (b.vx * c.vx + b.vy * c.vy + b.vz * c.vz) /
+      (Math.hypot(b.vx, b.vy, b.vz) * Math.hypot(c.vx, c.vy, c.vz))
+  }
+  assert.ok(pairwise / flock.length > 0.6)
+  for (const kind of ['crane', 'swallow']) {
+    const group = flock.filter((b) => b.kind === kind)
+    const component = (fn) => group.reduce((a, b) => a + fn(b.angle), 0) / group.length
+    assert.ok(Math.hypot(component(Math.cos), component(Math.sin)) < 0.76)
+  }
+})
+
+test('No underwater face wraps and no fish can jump to the other side', () => {
+  for (const sign of [-1, 1]) {
+    const [b] = createSchool(1500, seeded(76))
+    const { width, height, depth } = b.world
+    const edge = (size) => (sign > 0 ? size - 0.01 : 0.01)
+    Object.assign(b, {
+      x: edge(width),
+      y: edge(height),
+      z: edge(depth),
+      vx: sign * 38,
+      vy: sign * 38,
+      vz: sign * 38,
+    })
+    swim([b], 0.03)
+    for (const [p, size, v] of [
+      [b.x, width, b.vx],
+      [b.y, height, b.vy],
+      [b.z, depth, b.vz],
+    ]) {
+      assert.ok(Math.abs(p - edge(size)) < 2 && p >= 0 && p <= size && v * sign < 0)
+    }
+  }
+})
+
+test('A school mills in three dimensions at first paint and has a reversible pointer projection', () => {
+  const fish = createSchool(5000, seeded(59), waterState)
+  const view = { width: 1440, height: 648, bottom: 900, camera: 0, channel: river().channel }
+  const shoal = fish.filter((b) => projectFish(b, view))
+  assert.ok(shoal.length > 270)
+  let order = 0
+  for (const b of shoal) {
+    let dx = 0,
+      dy = 0
+    for (const c of fish) {
+      if (b === c || b.large !== c.large) continue
+      const d2 = (c.x - b.x) ** 2 + (c.y - b.y) ** 2 + (c.z - b.z) ** 2
+      const w = Math.max(0, 1 - d2 / (260 * 260))
+      dx += (c.x - b.x) * w
+      dy += (c.y - b.y) * w
+    }
+    order += Math.abs(dy * b.vx - dx * b.vy) / (Math.hypot(dx, dy) * Math.hypot(b.vx, b.vy) || 1)
+  }
+  assert.ok(order / shoal.length > 0.8)
+  const b = { ...shoal[0], y: 1600 }
+  const shallow = projectFish({ ...b, z: 10 }, view),
+    deep = projectFish({ ...b, z: 120 }, view)
+  assert.ok(deep.y > shallow.y && deep.ink < shallow.ink && deep.span < shallow.span)
+  const point = projectFish({ ...b, z: b.world.depth * 0.32 }, view)
+  const world = waterPointer(point, b.world, view)
+  assert.ok(Math.hypot(b.x - world.x, b.y - world.y) < 0.001)
+})
+
+test('Only the same species steer together and follow, mixed pairs only separate', () => {
+  function pair(kind, otherKind, separation, vy) {
+    const [one, two] = createFlock(scene, seeded(53))
+    one.world.random = () => 0.5
+    one.world.altitude = 200 / scene.height
+    Object.assign(one, { kind, x: 300, y: 200, z: 210, vx: 55, vy: 0, vz: 0 })
+    Object.assign(two, {
+      kind: otherKind,
+      x: 300 + separation * one.world.scale,
+      y: 200,
+      z: 210,
+      vx: 55,
+      vy,
+      vz: 0,
+    })
+    step([one, two], 1 / 30)
+    return one
+  }
+  for (const kind of ['swallow', 'crane']) {
+    const other = kind === 'crane' ? 'swallow' : 'crane'
+    const opposite = pair(kind, other, 52, -30)
+    const mixed = pair(kind, other, 52, 30)
+    assert.ok(mixed.ax < 0 && mixed.ay === 0)
+    assert.equal(mixed.ax, opposite.ax)
+    assert.equal(pair(kind, other, 140, 30).ax, 0)
+    const close = pair(kind, kind, 70, 30)
+    assert.ok(close.ay > 18)
+    const leader = pair(kind, kind, kind === 'crane' ? 214 : 145, 0)
+    assert.ok(leader.ax > 0)
+  }
+})

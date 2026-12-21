@@ -1,0 +1,256 @@
+import { mark, skyLight } from './art.js'
+import { valley } from './terrain.js'
+import { icon } from './icons.js'
+import { escape, inline } from './markdown.js'
+
+const date = (post, lang) =>
+  new Intl.DateTimeFormat(lang, {
+    year: 'numeric',
+    month: lang === 'zh' ? 'numeric' : 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(post.date))
+
+export function templates(site, lang) {
+  const zh = lang === 'zh',
+    other = zh ? 'en' : 'zh'
+  const t = (cn, en) => (zh ? cn : en)
+  const root = zh ? '/' : '/en/'
+  const bio = site[lang]
+  const home = t('首页', 'Home')
+  const research = t('研究', 'Research')
+  const blog = t('博客', 'Blog')
+  const all = t('全部文章', 'All posts')
+  const mins = (post) => t(`${post.minutes} 分钟`, `${post.minutes} min read`)
+  const nav = [
+    ['', home],
+    ['research/', research],
+    ['blog/', blog],
+  ]
+  const ext = (url, text) => `<a href="${escape(url)}">${text}${icon('out')}</a>`
+
+  function page(path, title, description, body, article = false, translated = true) {
+    const url = site.url + root + path
+    const { seed, file } = valley(root.slice(1) + path)
+    const alt = (zh ? '/en/' : '/') + (translated ? path : 'blog/')
+    const pageTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.nameZh}`
+    const theme = t('切换明暗主题', 'Toggle dark mode')
+    const current = path.startsWith('publication/') ? 'research/' : path
+    return `<!doctype html>
+<html lang="${zh ? 'zh-CN' : 'en'}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escape(pageTitle)}</title>
+<meta name="description" content="${escape(description)}">
+<meta property="og:title" content="${escape(pageTitle)}">
+<meta property="og:description" content="${escape(description)}">
+<meta property="og:type" content="${article ? 'article' : 'website'}">
+<meta property="og:url" content="${url}">
+<meta property="og:image" content="${site.url}/yanbo.webp">
+<link rel="canonical" href="${url}">
+${
+  translated
+    ? `<link rel="alternate" hreflang="zh-CN" href="${site.url}/${path}">
+<link rel="alternate" hreflang="en" href="${site.url}/en/${path}">`
+    : ''
+}
+<link rel="alternate" type="application/rss+xml" href="${root}blog/index.xml" title="${site.site}">
+<link rel="icon" href="/mark.svg">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/geist.woff2">
+<script>try {document.documentElement.dataset.theme=localStorage.getItem('theme')||'light'}catch{}</script>
+${article ? '<link rel="stylesheet" href="/math/katex.min.css">' : ''}
+<link rel="stylesheet" href="/style.css">
+<script defer src="/site.js"></script>
+<link rel="modulepreload" href="/states.js">
+<link rel="modulepreload" href="/river.js">
+<link rel="modulepreload" href="/landscape.js">
+<script type="module" src="/flight.js"></script>
+</head>
+<body id="top">
+<div class="sky" aria-hidden="true">
+  ${skyLight}
+  <div class="land"><canvas class="river" data-seed="${seed}"></canvas><noscript><img src="/${file}" alt=""></noscript></div>
+  <noscript><img class="still" src="/art/birds.svg" alt=""></noscript>
+  <canvas class="birds"></canvas>
+</div>
+<a class="skip" href="#main">${t('跳至正文', 'Skip to content')}</a>
+<header class="mast">
+  <a href="${root}" class="brand" aria-label="${site.site}"><span aria-hidden="true">${mark}</span>${site.site}</a>
+  <nav aria-label="${t('网站导航', 'Site navigation')}">
+    ${nav.map(([key, label]) => `<a href="${root}${key}"${(key ? current.startsWith(key) : !current) ? ' aria-current="page"' : ''}>${label}</a>`).join('')}
+    <a class="locale" href="${alt}" lang="${other}" hreflang="${other}" aria-label="${t('English', '切换到中文')}">${t('EN', '中')}</a>
+    <button class="theme" aria-label="${theme}" title="${theme}" hidden>${icon('moon')}${icon('sun')}</button>
+  </nav>
+</header>
+<main id="main">${body}</main>
+<footer class="wrap foot"><span>© ${new Date().getFullYear()} ${site.name}</span>
+  <a class="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/">CC BY-NC-ND 4.0</a>
+  <a href="${root}blog/index.xml">RSS</a><a href="#top" aria-label="${t('回到顶部', 'Back to top')}">${icon('up')}</a>
+</footer>
+</body></html>`
+  }
+
+  function list(posts) {
+    return `<ul class="stories">${posts
+      .map(
+        (post) => `<li>
+      <a class="story" href="${root}blog/${post.slug}/">
+        <img src="/art/${post.art || 'field'}.svg" alt="" width="220" height="130">
+        <span class="story-copy"><strong>${escape(post.title)}</strong><span>${escape(post.deck || post.summary)}</span></span>
+        <time datetime="${post.date}">${post.date.replaceAll('-', '.')}</time>
+        ${icon('arrow')}
+      </a></li>`,
+      )
+      .join('')}</ul>`
+  }
+  function index(posts, papers) {
+    const labels = {
+      email: t('邮箱', 'Email'),
+      scholar: 'Google Scholar',
+      github: 'GitHub',
+      x: 'X',
+      linkedin: 'LinkedIn',
+      cv: t('简历', 'CV'),
+    }
+    const featured = site.featured
+      .map((slug) => posts.find((post) => post.slug === slug))
+      .filter(Boolean)
+    const writing = [...featured, ...posts.filter((post) => !featured.includes(post))]
+    return page(
+      '',
+      '',
+      bio.bio,
+      `<div class="wrap">
+      <section class="profile">
+        <div class="identity"><h1>${site.name}<span lang="zh">${site.nameZh}</span></h1>
+        <p class="role">${inline(bio.position).replace(' · ', '<span class="separator"> · </span>')}</p></div>
+        <img class="portrait" alt="${site.name}" width="640" height="640" src="/yanbo.webp" fetchpriority="high">
+        <p class="bio">${inline(bio.bio)} <a class="more" href="${root}research/">${t('研究方向', 'My research')}${icon('arrow')}</a></p>
+        <div class="contact">${Object.entries(site.links)
+          .map(
+            ([key, url]) =>
+              `<a href="${escape(url)}" aria-label="${labels[key]}" title="${labels[key]}">${icon(key)}${key === 'x' ? '' : `<span>${labels[key]}</span>`}</a>`,
+          )
+          .join('')}</div>
+      </section>
+      <section class="featured"><div class="section-top"><h2>${t('博客文章', 'Writing')}</h2>
+        <a href="${root}blog/">${all}${icon('arrow')}</a></div>${list(writing)}</section>
+      ${publications(papers)}
+    </div>`,
+    )
+  }
+
+  function archive(posts) {
+    return page(
+      'blog/',
+      blog,
+      posts.map((p) => p.title).join(' · '),
+      `
+      <div class="wrap inside"><div class="section-top"><h1>${blog}</h1>
+      <a href="${root}blog/index.xml">${t('订阅 RSS', 'RSS feed')}${icon('out')}</a></div>
+      ${list(posts)}</div>`,
+    )
+  }
+
+  function article(post, next) {
+    const toc = post.outline.map((s) => `<a href="#${s.id}">${s.title}</a>`).join('')
+    const contents = t('目录', 'Contents')
+    return page(
+      'blog/' + post.slug + '/',
+      post.title,
+      post.summary,
+      `
+      <article class="essay">
+        <header class="paper-head">
+          <a class="back" href="${root}blog/">${icon('back')}${all}</a>
+          <h1>${escape(post.title)}</h1>
+          <p>${escape(post.summary)}</p>
+          <dl>
+            <div><dt>${t('作者', 'Authors')}</dt><dd>${post.authors.map(escape).join(' · ')}</dd></div>
+            <div><dt>${t('发布于', 'Published')}</dt><dd><time datetime="${post.date}">${date(post, lang)}</time></dd></div>
+            <div><dt>${t('阅读时间', 'Reading time')}</dt><dd>${mins(post)}</dd></div>
+          </dl>
+        </header>
+        <div class="reader">
+          ${
+            toc
+              ? `<aside class="rail"><div>${contents}</div><nav aria-label="${contents}">${toc}</nav></aside>
+            <details class="mobile-toc"><summary>${contents}</summary><nav>${toc}</nav></details>`
+              : ''
+          }
+          <div class="prose">${post.html}</div>
+        </div>
+        <div class="reading-end">
+          ${post.links ? `<div class="resources">${post.links.map((link) => ext(link.url, link.type === 'code' ? t('代码', 'Code') : t('论文', 'Paper'))).join('')}</div>` : ''}
+          <a href="${root}blog/${next.slug}/"><small>${t('继续阅读', 'Read next')}</small><strong>${escape(next.title)} ${icon('arrow')}</strong></a>
+        </div>
+      </article>
+      <dialog aria-label="${t('查看插图', 'Figure viewer')}"><button aria-label="${t('关闭', 'Close')}">${icon('close')}</button><img alt=""></dialog>`,
+      true,
+      post.translated,
+    )
+  }
+
+  function authors(paper) {
+    return paper.authors
+      .map(
+        (a, i) => (a === site.name ? `<b>${site.name}</b>` : escape(a)) + (i < paper.equal ? '*' : ''),
+      )
+      .join(', ')
+  }
+  function resources(paper) {
+    return `<div class="resources">${ext(paper.paper, t('论文', 'Paper'))}
+      ${paper.code ? ext(paper.code, t('代码', 'Code')) : ''}
+      <a download="${paper.id}.bib" href="/papers/${paper.id}.bib">BibTeX</a></div>`
+  }
+  function publications(papers) {
+    const pubs = t('发表论文', 'Publications')
+    const year = (paper) => paper.date.slice(0, 4)
+    return `<section id="papers"><div class="section-top"><h2>${pubs}</h2>${ext(site.links.scholar, 'Google Scholar')}</div>
+        <ul class="papers">${papers
+          .map(
+            (p) => `<li>
+          <div class="venue">${year(p)}<span>${escape(p.venue)}</span></div>
+          <div><h3><a href="${root}publication/${p.id}/">${escape(p.title)}</a></h3>
+          <p>${authors(p)}</p>${resources(p)}</div></li>`,
+          )
+          .join('')}</ul></section>`
+  }
+  function work(papers, overview) {
+    const pubs = t('论文', 'Publications')
+    const education = t('教育经历', 'Education')
+    return page(
+      'research/',
+      research,
+      bio.bio,
+      `
+      <div class="wrap inside research">
+        <div class="section-top"><h1>${research}</h1><a href="#papers">${pubs} ${icon('arrow')}</a></div>
+        <div class="overview">${overview}</div>
+        ${publications(papers)}
+        <section id="education"><div class="section-top"><h2>${education}</h2>${ext(site.links.cv, t('简历', 'CV'))}</div>
+          ${bio.education.map(([years, school, degree]) => `<div class="degree"><span>${years}</span><b>${school}</b> ${degree}</div>`).join('')}
+        </section>
+      </div>`,
+    )
+  }
+  function publication(paper) {
+    return page(
+      'publication/' + paper.id + '/',
+      paper.title,
+      (paper.abstract || paper.summary).slice(0, 175),
+      `
+      <article class="paper-head publication">
+        <a class="back" href="${root}research/#papers">${icon('back')}${t('全部论文', 'Publications')}</a>
+        <h1>${escape(paper.title)}</h1><p>${authors(paper)}</p>
+        ${paper.equal ? `<small>* ${t('共同贡献', 'Equal contribution')}</small>` : ''}
+        <div class="publication-meta"><span>${escape(paper.venue)} · ${paper.date.slice(0, 4)}</span>${resources(paper)}</div>
+        ${paper.figure ? `<a href="/papers/${paper.figure}"><img src="/papers/${paper.figure}" alt="${escape(paper.title)}"></a>` : ''}
+        <div class="prose" lang="en"><h2>${paper.abstract ? 'Abstract' : 'Summary'}</h2>
+          <p>${escape(paper.abstract || paper.summary)}</p></div>
+      </article>`,
+    )
+  }
+  return { index, archive, article, work, publication, page }
+}

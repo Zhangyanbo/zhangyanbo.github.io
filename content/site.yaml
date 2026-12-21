@@ -1,0 +1,30 @@
+name: Yanbo Zhang
+nameZh: 章彦博
+site: Nontrivial
+url: https://zhangyanbo.github.io
+links:
+  email: mailto:zhang.yanbo@tufts.edu
+  scholar: https://scholar.google.com/citations?user=yByYe24AAAAJ
+  github: https://github.com/Zhangyanbo
+  x: https://x.com/YanboZhang3
+  linkedin: https://www.linkedin.com/in/zhang-yanbo-57b690101/
+  cv: /cv.pdf
+
+# The order here is the reading order on the homepage.
+featured:
+  - s4ai
+  - solomonoff
+  - diffusion-evolution
+
+zh:
+  position: 塔夫茨大学博士后研究员 · [Allen Discovery Center](https://drmichaellevin.org/people/labmembers-current.html)
+  bio: 我研究智能的基本原理。细胞如何协作，形成一个能自我修复的整体？算力有限时，怎样区分值得学习的规律和纯粹的噪声？我借助博弈论和算法信息论研究这些问题，并把想法放到人工智能模型中检验。
+  education:
+    - [2018–2023, 亚利桑那州立大学, 复杂系统博士]
+    - [2013–2018, 中国科学技术大学, 凝聚态物理学学士]
+en:
+  position: Postdoctoral scholar at the [Allen Discovery Center](https://drmichaellevin.org/people/labmembers-current.html), Tufts University
+  bio: I study the principles of intelligence. How do cells work together to repair a body? With limited computing power, how can a learner tell a useful pattern from noise? I draw on game theory and algorithmic information theory to explore these questions and test my ideas in AI models.
+  education:
+    - [2018–2023, Arizona State University, PhD in Complex Systems]
+    - [2013–2018, University of Science and Technology of China, BSc in Condensed Matter Physics]

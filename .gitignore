@@ -1,0 +1,16 @@
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+node_modules/
+dist/
+/.preview/
+*.log
+# Local-only notes, old build outputs and migration backup
+/main.pdf
+/.legacy/
+/public/
+/public_bak_*/
+/resources/
+/.hugo_build.lock
+/hugo_stats.json

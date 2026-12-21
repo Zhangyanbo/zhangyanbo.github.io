@@ -1,0 +1,203 @@
+- id: learnable-novelty
+  title: Intelligence from Learnable Novelty
+  authors:
+  - Yanbo Zhang
+  - Michael Levin
+  date: '2026-07-20'
+  venue: arXiv
+  paper: https://arxiv.org/abs/2607.18433
+  summary: What makes an experience worth learning from? We estimate how much structure an observer can
+    extract from a sequence with a fixed computational budget. We use this measure to study patterns in
+    cellular automata, to learn visual representations without labels, and to guide exploration in reinforcement
+    learning.
+- id: language-game
+  title: 'Language Game: Talking to Non-Human Systems'
+  authors:
+  - Yanbo Zhang
+  - Michael Levin
+  date: '2026-05-05'
+  venue: arXiv
+  paper: https://arxiv.org/abs/2605.16321
+  summary: Can two systems communicate without a shared internal language? We use a game as common ground.
+    We train linear interfaces around systems with fixed internal dynamics, then test whether their actions
+    in the game can convey the meaning of an instruction.
+- id: equilibrium-flow
+  title: 'Equilibrium flow: From Snapshots to Dynamics'
+  authors:
+  - Yanbo Zhang
+  - Michael Levin
+  date: '2025-09-22'
+  venue: arXiv
+  paper: https://arxiv.org/abs/2509.17990
+  code: https://github.com/Zhangyanbo/pattern_to_dynamics
+  abstract: Scientific data, from cellular snapshots in biology to celestial distributions in cosmology,
+    often consists of static patterns from underlying dynamical systems. These snapshots, while lacking
+    temporal ordering, implicitly encode the processes that preserve them. This work investigates how
+    strongly such a distribution constrains its underlying dynamics and how to recover them. We introduce
+    the Equilibrium flow method, a framework that learns continuous dynamics that preserve a given pattern
+    distribution. Our method successfully identifies plausible dynamics for 2-D systems and recovers the
+    signature chaotic behavior of the Lorenz attractor. For high-dimensional Turing patterns from the
+    Gray-Scott model, we develop an efficient, training-free variant that achieves high fidelity to the
+    ground truth, validated both quantitatively and qualitatively. Our analysis reveals the solution space
+    is constrained not only by the data but also by the learning model's inductive biases. This capability
+    extends beyond recovering known systems, enabling a new paradigm of inverse design for Artificial
+    Life. By specifying a target pattern distribution, we can discover the local interaction rules that
+    preserve it, leading to the spontaneous emergence of complex behaviors, such as life-like flocking,
+    attraction, and repulsion patterns, from simple, user-defined snapshots.
+  figure: equilibrium-flow.png
+- id: give-cell-voice
+  title: 'Giving Simulated Cells a Voice: Evolving Prompt-to-Intervention Models for Cellular Control'
+  authors:
+  - Nam Le
+  - Patrick Erickson
+  - Yanbo Zhang
+  - Michael Levin
+  - Josh Bongard
+  date: '2025-08-11'
+  venue: GECCO Companion
+  paper: https://dl.acm.org/doi/pdf/10.1145/3712255.3736398
+  abstract: Guiding biological systems toward desired states, such as morphogenetic outcomes, remains
+    a fundamental challenge with far-reaching implications for medicine and synthetic biology. While large
+    language models (LLMs) have enabled natural language as an interface for interpretable control in
+    AI systems, their use as mediators for steering biological or cellular dynamics remains largely unexplored.
+    In this work, we present a functional pipeline that translates natural language prompts into spatial
+    vector fields capable of directing simulated cellular collectives. Our approach combines a large language
+    model with an evolvable neural controller (Prompt-to-Intervention, or P2I), optimized via evolutionary
+    strategies to generate behaviors such as clustering or scattering in a simulated 2D environment. We
+    demonstrate that even with constrained vocabulary and simplified cell models, evolved P2I networks
+    can successfully align cellular dynamics with user-defined goals expressed in plain language. This
+    work offers a complete loop from language input to simulated bioelectric-like intervention to behavioral
+    output, providing a foundation for future systems capable of natural language-driven cellular control.
+- id: llm-sci-review
+  title: 'Exploring the role of large language models in the scientific method: from hypothesis to discovery'
+  authors:
+  - Yanbo Zhang
+  - Sumeer A. Khan
+  - Adnan Mahmud
+  - Huck Yang
+  - Alexander Lavin
+  - Michael Levin
+  - Jeremy Frey
+  - Jared Dunnmon
+  - James Evans
+  - Alan Bundy
+  - Saso Dzeroski
+  - Jesper Tegner
+  - Hector Zenil
+  date: '2025-08-05'
+  venue: npj Artificial Intelligence
+  paper: https://www.nature.com/articles/s44387-025-00019-5
+  abstract: We review how Large Language Models (LLMs) are redefining the scientific method and explore
+    their potential applications across different stages of the scientific cycle, from hypothesis testing
+    to discovery. We conclude that, for LLMs to serve as relevant and effective creative engines and productivity
+    enhancers, their deep integration into all steps of the scientific process should be pursued in collaboration
+    and alignment with human scientific goals, with clear evaluation metrics.
+  figure: llm-sci-review.jpeg
+- id: diff-evo
+  title: Diffusion Models are Evolutionary Algorithms
+  authors:
+  - Yanbo Zhang
+  - Benedikt Hartl
+  - Hananel Hazan
+  - Michael Levin
+  date: '2025-01-22'
+  venue: ICLR
+  equal: 3
+  paper: https://openreview.net/pdf?id=xVefsBbG2O
+  code: https://github.com/Zhangyanbo/diffusion-evolution
+  abstract: 'In a convergence of machine learning and biology, we reveal that diffusion models are evolutionary
+    algorithms. By considering evolution as a denoising process and reversed evolution as diffusion, we
+    mathematically demonstrate that diffusion models inherently perform evolutionary algorithms, naturally
+    encompassing selection, mutation, and reproductive isolation. Building on this equivalence, we propose
+    the Diffusion Evolution method: an evolutionary algorithm utilizing iterative denoising -- as originally
+    introduced in the context of diffusion models -- to heuristically refine solutions in parameter spaces.
+    Unlike traditional approaches, Diffusion Evolution efficiently identifies multiple optimal solutions
+    and outperforms prominent mainstream evolutionary algorithms. Furthermore, leveraging advanced concepts
+    from diffusion models, namely latent space diffusion and accelerated sampling, we introduce Latent
+    Space Diffusion Evolution, which finds solutions for evolutionary tasks in high-dimensional complex
+    parameter space while significantly reducing computational steps. This parallel between diffusion
+    and evolution not only bridges two different fields but also opens new avenues for mutual enhancement,
+    raising questions about open-ended evolution and potentially utilizing non-Gaussian or discrete diffusion
+    models in the context of Diffusion Evolution.'
+  figure: diff-evo.jpg
+- id: hades
+  title: Heuristically Adaptive Diffusion-Model Evolutionary Strategy
+  authors:
+  - Benedikt Hartl
+  - Yanbo Zhang
+  - Hananel Hazan
+  - Michael Levin
+  date: '2024-11-20'
+  venue: arXiv
+  equal: 3
+  code: https://github.com/bhartl/CondEvo
+  paper: https://arxiv.org/abs/2411.13420
+  abstract: 'Diffusion Models represent a significant advancement in generative modeling, employing a
+    dual-phase process that first degrades domain-specific information via Gaussian noise and restores
+    it through a trainable model. This framework enables pure noise-to-data generation and modular reconstruction
+    of, images or videos. Concurrently, evolutionary algorithms employ optimization methods inspired by
+    biological principles to refine sets of numerical parameters encoding potential solutions to rugged
+    objective functions. Our research reveals a fundamental connection between diffusion models and evolutionary
+    algorithms through their shared underlying generative mechanisms: both methods generate high-quality
+    samples via iterative refinement on random initial distributions. By employing deep learning-based
+    diffusion models as generative models across diverse evolutionary tasks and iteratively refining diffusion
+    models with heuristically acquired databases, we can iteratively sample potentially better-adapted
+    offspring parameters, integrating them into successive generations of the diffusion model. This approach
+    achieves efficient convergence toward high-fitness parameters while maintaining explorative diversity.
+    Diffusion models introduce enhanced memory capabilities into evolutionary algorithms, retaining historical
+    information across generations and leveraging subtle data correlations to generate refined samples.
+    We elevate evolutionary algorithms from procedures with shallow heuristics to frameworks with deep
+    memory. By deploying classifier-free guidance for conditional sampling at the parameter level, we
+    achieve precise control over evolutionary search dynamics to further specific genotypical, phenotypical,
+    or population-wide traits. Our framework marks a major heuristic and algorithmic transition, offering
+    increased flexibility, precision, and control in evolutionary optimization processes.'
+- id: macro-net
+  title: A Relational Macrostate Theory Guides Artificial Intelligence to Learn Macro and Design Micro
+  authors:
+  - Yanbo Zhang
+  - Sara Imari Walker
+  date: '2022-10-22'
+  venue: arXiv
+  code: https://github.com/ELIFE-ASU/INNLab
+  paper: https://arxiv.org/abs/2210.07374
+  abstract: The high-dimesionality, non-linearity and emergent properties of complex systems pose a challenge
+    to identifying general laws in the same manner that has been so successful in simpler physical systems.
+    In Anderson's seminal work on why "more is different" he pointed to how emergent, macroscale patterns
+    break symmetries of the underlying microscale laws. Yet, less recognized is that these large-scale,
+    emergent patterns must also retain some symmetries of the microscale rules. Here we introduce a new,
+    relational macrostate theory (RMT) that defines macrostates in terms of symmetries between two mutually
+    predictive observations, and develop a machine learning architecture, MacroNet, that identifies macrostates.
+    Using this framework, we show how macrostates can be identifed across systems ranging in complexity
+    from the simplicity of the simple harmonic oscillator to the much more complex spatial patterning
+    characteristic of Turing instabilities. Furthermore, we show how our framework can be used for the
+    inverse design of microstates consistent with a given macroscopic property -- in Turing patterns this
+    allows us to design underlying rule with a given specification of spatial patterning, and to identify
+    which rule parameters most control these patterns. By demonstrating a general theory for how macroscopic
+    properties emerge from conservation of symmetries in the mapping between observations, we provide
+    a machine learning framework that allows a unified approach to identifying macrostates in systems
+    from the simple to complex, and allows the design of new examples consistent with a given macroscopic
+    property.
+- id: covid
+  title: Investigating time, strength, and duration of measures in controlling the spread of COVID-19
+    using a networked meta-population model
+  authors:
+  - Jiang Zhang
+  - Lei Dong
+  - Yanbo Zhang
+  - Xinyue Chen
+  - Guiqing Yao
+  - Zhangang Han
+  date: '2020-06-27'
+  venue: Nonlinear Dynamics
+  paper: https://link.springer.com/article/10.1007/s11071-020-05769-2
+  abstract: Policy makers around the world are facing unprecedented challenges in making decisions on
+    when and what degrees of measures should be implemented to tackle the COVID-19 pandemic. Here, using
+    a nationwide mobile phone dataset, we developed a networked meta-population model to simulate the
+    impact of intervention in controlling the spread of the virus in China by varying the effectiveness
+    of transmission reduction and the timing of intervention start and relaxation. We estimated basic
+    reproduction number and transition probabilities between health states based on reported cases. Our
+    model demonstrates that both the time of initiating an intervention and its effectiveness had a very
+    large impact on controlling the epidemic, and the current Chinese intense social distancing intervention
+    has reduced the impact substantially but would have been even more effective had it started earlier.
+    The optimal duration of the control measures to avoid resurgence was estimated to be 2 months, although
+    would need to be longer under less effective controls.
