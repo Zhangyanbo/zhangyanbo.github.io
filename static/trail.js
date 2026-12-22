@@ -1,10 +1,25 @@
 import { colony } from './ants.js'
-import { perspective, drawGrove, patchSeed, framing } from './grove.js'
+import {
+  perspective,
+  drawGrove,
+  patchSeed,
+  framing,
+  stand,
+  cameraLens,
+  drawCanopy,
+} from './grove.js'
+import { opening, drawOpening, drawSpout, drawDrop } from './clearing.js'
 const forest = document.querySelector('.grove')
 const bamboo = forest.querySelector('.bamboo')
 const canvas = forest.querySelector('.foragers')
 const ctx = canvas.getContext('2d')
 const seed = Number(bamboo.dataset.seed)
+const art = bamboo.dataset.art
+const drip = art === 'rings' ? document.createElement('canvas') : null
+if (drip) {
+  drip.className = 'drip'
+  forest.append(drip)
+}
 const compact = matchMedia('(max-width: 1119px)')
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const ground = bamboo.getContext('2d')
@@ -12,9 +27,13 @@ const article = document.querySelector('.essay')
 const patches = new Map()
 let width,
   height,
+  header,
+  clearing,
+  lens,
   span,
   ratio,
   pad,
+  bleed,
   night,
   small,
   last,
@@ -35,15 +54,16 @@ function reach(index) {
   if (saved?.image) return saved
   const key = patchSeed(seed, index)
   const view = perspective(width, index, key)
-  const model = saved?.model ?? colony(key, 32 + (key % 11))
+  const model = saved?.model ?? colony(key, 25 + (key % 18))
   const image = document.createElement('canvas')
   image.width = Math.ceil(width * ratio)
-  image.height = Math.ceil((span + 2 * pad) * ratio)
+  image.height = Math.ceil((span + 2 * bleed) * ratio)
   const pen = image.getContext('2d')
   pen.scale(ratio, ratio)
-  pen.translate(0, pad)
-  drawGrove(pen, view, model, key, night)
-  const tile = { index, view, model, image }
+  pen.translate(0, bleed)
+  drawGrove(pen, view, model, key, night, seed)
+  if (index === 0) drawOpening(pen, clearing, art, night, seed)
+  const tile = { index, view, model, image, plants: saved?.plants ?? stand(key) }
   patches.set(index, tile)
   return tile
 }
@@ -83,20 +103,38 @@ function camera() {
   forest.style.setProperty('--light-top', fromHeader + 'px')
   forest.style.setProperty('--light-end', toFooter + 'px')
   obstacles = rectangles.filter((r) => r.bottom >= y - 54 && r.top <= y + height + 54)
-  scroll = reduced.matches ? 0 : (y * span) / 980
+  // Keep the opening attached to the text until it has left the screen.
+  scroll = Math.min(y, header) + Math.max(0, y - header) * (reduced.matches ? 1 : span / 980)
+  if (drip) {
+    const { x, y: cy, scale } = clearing
+    drip.style.transform = `translate(${x - 50 * scale}px,${cy - scroll - 100 * scale}px)`
+  }
   const direction = scroll < previous ? -1 : 1
   previous = scroll
   const first = Math.max(0, Math.floor((scroll - pad) / span))
   const last = Math.floor((scroll + height + pad) / span)
   visible = []
+  const nearby = []
+  lens = cameraLens(width, height, scroll)
   ground.clearRect(0, 0, width, height)
   for (let i = first; i <= last; i++) {
     const tile = reach(i)
+    nearby.push(tile)
     const top = i * span - scroll
-    ground.drawImage(tile.image, 0, top - pad, tile.image.width / ratio, tile.image.height / ratio)
+    if (top < height + bleed && top + span > -bleed)
+      ground.drawImage(
+        tile.image,
+        0,
+        top - bleed,
+        tile.image.width / ratio,
+        tile.image.height / ratio,
+      )
     if (top < height && top + span > 0) visible.push(tile)
   }
-  for (const index of patches.keys()) if (index < first - 1 || index > last + 1) patches.delete(index)
+  if (drip && scroll < header) drawSpout(ground, clearing, lens, night, seed)
+  drawCanopy(ground, lens, nearby, night)
+  for (const index of patches.keys())
+    if (index < first - 1 || index > last + 1) patches.delete(index)
   if (!preparing && !reduced.matches) {
     preparing = true
     idle(() => {
@@ -128,7 +166,7 @@ function insect(a, p, view, opacity) {
       const phase = Math.sin(a.phase + Math.PI * i) * side
       ctx.moveTo(0.5 + 1.55 * i, side * 0.7)
       ctx.lineTo(i * 3.45 + phase, side * 3.45)
-      ctx.lineTo(i * 6.1 + phase * 1.65, side * (4.8 + 0.65 * phase))
+      ctx.lineTo(i * 6.1 + phase * 1.65, side * a.legs * (4.8 + 0.65 * phase))
     }
     ctx.moveTo(5.5, side)
     ctx.lineTo(7.2, side * 2.5)
@@ -138,9 +176,9 @@ function insect(a, p, view, opacity) {
   ctx.lineTo(5, 0)
   ctx.stroke()
   for (const [x, rx, ry] of [
-    [-4.4, 3.35, 2.48],
+    [-4.4, 3.35 * a.abdomen, 2.48 * a.abdomen],
     [0.85, 2.04, 1.56],
-    [4.69, 2.03, 1.94],
+    [4.69, 2.03 * a.head, 1.94 * a.head],
   ]) {
     ctx.beginPath()
     ctx.ellipse(x, 0, rx, ry, 0, 0, Math.PI * 2)
@@ -168,6 +206,14 @@ function visibility(x, y) {
   return t * t * (3 - 2 * t)
 }
 function draw() {
+  if (drip && scroll < header)
+    drawDrop(
+      drip.getContext('2d'),
+      reduced.matches ? 0 : performance.now() / 1000,
+      night,
+      clearing,
+      lens,
+    )
   ctx.clearRect(0, 0, width, height)
   for (const { view, model, index } of visible) {
     const top = index * span - scroll
@@ -202,16 +248,32 @@ function resize() {
   if (!w || !h) return
   const dark = document.documentElement.dataset.theme === 'dark'
   const scale = Math.min(2, devicePixelRatio, Math.sqrt(3600000 / (w * h)))
-  if (width !== w || night !== dark || ratio !== scale) {
+  const top = article.getBoundingClientRect().top + scrollY
+  if (width !== w || night !== dark || ratio !== scale || top !== header) {
     for (const tile of patches.values()) tile.image = null
   }
   width = w
   height = h
   night = dark
   ratio = scale
+  header = top
+  clearing = opening(w, document.querySelector('.mast').offsetHeight, header)
+  if (drip) {
+    const s = clearing.scale
+    drip.width = Math.ceil(100 * s * ratio)
+    drip.height = Math.ceil(150 * s * ratio)
+    drip.style.width = 100 * s + 'px'
+    drip.style.height = 150 * s + 'px'
+    const pen = drip.getContext('2d')
+    pen.setTransform(drip.width / 100, 0, 0, drip.height / 150, 0, 0)
+    pen.translate(50, 100)
+  }
   small = compact.matches
   span = framing(w).span
-  pad = Math.ceil(span * 0.36)
+  // Branches can extend into the next reach. Cached ground needs only
+  // enough extra space for a fallen leaf at its border.
+  pad = Math.ceil(340 * clearing.scale)
+  bleed = Math.ceil(72 * clearing.scale)
   for (const layer of [bamboo, canvas]) {
     layer.width = Math.round(w * ratio)
     layer.height = Math.round(h * ratio)

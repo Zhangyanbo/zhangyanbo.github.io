@@ -36,7 +36,8 @@ export function templates(site, lang) {
   ]
   const ext = (url, text) => `<a href="${escape(url)}">${text}${icon('out')}</a>`
 
-  function page(path, title, description, body, article = false, translated = true) {
+  function page(path, title, description, body, articleArt = null, translated = true) {
+    const article = Boolean(articleArt)
     const url = site.url + href(path)
     const { seed, file } = valley(localizedPath(lang, path))
     const alt = '/' + localizedPath(other, translated ? path : 'blog/')
@@ -71,7 +72,7 @@ ${article ? '<link rel="stylesheet" href="/math/katex.min.css">' : ''}
 <script defer src="/site.js"></script>
 ${
   article
-    ? '<link rel="modulepreload" href="/ants.js"><link rel="modulepreload" href="/grove.js"><script type="module" src="/trail.js"></script>'
+    ? '<link rel="modulepreload" href="/ants.js"><link rel="modulepreload" href="/grove.js"><link rel="modulepreload" href="/clearing.js"><script type="module" src="/trail.js"></script>'
     : `<link rel="modulepreload" href="/states.js">
 <link rel="modulepreload" href="/river.js">
 <link rel="modulepreload" href="/landscape.js">
@@ -82,7 +83,7 @@ ${
 ${
   article
     ? `<div class="grove" aria-hidden="true">
-  <canvas class="bamboo" data-seed="${seed}"></canvas>
+  <canvas class="bamboo" data-seed="${seed}" data-art="${escape(articleArt)}"></canvas>
   <canvas class="foragers"></canvas>
 </div>`
     : `<div class="sky" aria-hidden="true">
@@ -205,7 +206,7 @@ ${
         </div>
       </article>
       <dialog aria-label="${t('查看插图', 'Figure viewer')}"><button aria-label="${t('关闭', 'Close')}">${icon('close')}</button><img alt=""></dialog>`,
-      true,
+      post.art || 'field',
       post.translated,
     )
   }

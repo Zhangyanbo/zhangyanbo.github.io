@@ -11,7 +11,8 @@ import { parse } from 'yaml'
 import { valley } from '../src/terrain.js'
 import { escape } from '../src/markdown.js'
 import { colony, patch } from '../static/ants.js'
-import { patchSeed, perspective } from '../static/grove.js'
+import { cameraLens, framing, patchSeed, perspective, stand } from '../static/grove.js'
+import { conduit, opening, waterPoint } from '../static/clearing.js'
 
 const files = readdirSync('dist', { recursive: true })
 const read = (path) => readFileSync('dist/' + path, 'utf8')
@@ -548,5 +549,70 @@ test('Each reach has a repeatable colony that forages locally around bamboo shoo
       }
     }
     assert.ok(changed)
+  }
+})
+
+test('Every article has a single opening and independently seeded stands and colonies', () => {
+  const art = new Map()
+  const layouts = new Set()
+  for (const path of pages) {
+    const slug = path.match(/^(?:en\/)?blog\/([^/]+)\/index.html$/)?.[1]
+    if (!slug) continue
+    const html = read(path)
+    const motif = html.match(/data-art="([^"]+)"/)?.[1]
+    assert.ok(motif && html.includes('href="/clearing.js"'), path)
+    if (art.has(slug)) assert.equal(art.get(slug), motif)
+    art.set(slug, motif)
+    const root = Number(html.match(/data-seed="(\d+)"/)[1])
+    for (const i of [0, 1, 2, 29]) {
+      const seed = patchSeed(root, i)
+      const plants = stand(seed)
+      assert.deepEqual(plants, stand(seed))
+      const layout = JSON.stringify(plants.map(({ side, x, y, radius }) => [side, x, y, radius]))
+      assert.ok(!layouts.has(layout), path)
+      layouts.add(layout)
+    }
+    const sample = () => {
+      const { ants, shoots } = colony(patchSeed(root, 0))
+      return { shoots, ants: ants.map((a) => [a.x, a.y, a.size, a.abdomen, a.head, a.legs]) }
+    }
+    assert.deepEqual(sample(), sample())
+  }
+  assert.equal(art.get('scientific-taste'), 'rings')
+  for (const name of ['observer', 'via-negativa', 'field', 'depth', 'tree', 'diffusion'])
+    assert.ok([...art.values()].includes(name), name)
+})
+
+test('The overhead lens projects culms outwards and higher nodes have stronger parallax', () => {
+  const still = cameraLens(1440, 900, 1100)
+  const moved = cameraLens(1440, 900, 1200)
+  for (const x of [170, 1300]) {
+    const foot = still.project(x, 1440, 0)
+    assert.deepEqual(foot, { x, y: 340, m: 1 })
+    const high = still.project(x, 1440, 300)
+    assert.ok(Math.abs(high.x - 720) > Math.abs(foot.x - 720))
+    const next = moved.project(x, 1440, 300)
+    assert.ok(high.y - next.y > 100)
+    assert.equal(high.x, next.x)
+  }
+})
+
+test('The inlet is always offscreen and the drop lands at the same point across aspect ratios', () => {
+  for (const width of [240, 280, 320, 375, 430, 768, 1120, 1440, 2560, 3840]) {
+    const frame = opening(width, width < 721 ? 68 : 84, 352)
+    assert.equal(frame.scale, framing(width).scale)
+    for (const height of [340, 820, 1080, 1600]) {
+      for (const scroll of [0, 76, 185]) {
+        const lens = cameraLens(width, height, scroll)
+        const { lip, scale, bearing, length } = conduit(frame, lens)
+        assert.ok(lip.x - length * scale * Math.cos(bearing) < -21 * scale)
+        assert.ok(lip.y - length * scale * Math.sin(bearing) < -21 * scale)
+        const pool = waterPoint(frame, lens, 0)
+        assert.equal(pool.m, 1)
+        assert.ok(Math.hypot(pool.x - frame.x, pool.y - frame.y + scroll) < 1e-9)
+        const middle = waterPoint(frame, lens, 0.5)
+        assert.ok(pool.m < middle.m && middle.m < lip.m)
+      }
+    }
   }
 })

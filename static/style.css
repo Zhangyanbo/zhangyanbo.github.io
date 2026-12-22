@@ -616,8 +616,8 @@ body:has(.prose) .land {
 .degree b {
   color: var(--ink);
 }
-/* Article scenes share a moving camera. The two canvases separate the
-   cached grove from the ants walking on the ground. */
+/* The canopy covers the moving ants. The small droplet layer shares
+   the same camera without repainting the grove on each animation tick. */
 .grove {
   position: fixed;
   inset: 0;
@@ -636,7 +636,11 @@ body:has(.prose) .land {
   width: 100%;
   height: 100%;
 }
+.in-grove {
+  --sky-height: clamp(263px, 21vw, 322px);
+}
 .bamboo {
+  z-index: 1;
   mask-image:
     linear-gradient(
       to right,
@@ -649,10 +653,15 @@ body:has(.prose) .land {
     ),
     linear-gradient(
       to bottom,
-      #0001 0,
-      #0007 calc(var(--light-top) - 98px),
+      #000 calc(var(--light-top) - 54px),
       transparent var(--light-top)
     );
+}
+.grove .drip {
+  z-index: 2;
+  inset: auto;
+  top: 0;
+  left: 0;
 }
 .foragers {
   mask-image: linear-gradient(to right, transparent calc(50% + 342px), black calc(50% + 393px));
@@ -665,12 +674,12 @@ body:has(.prose) .land {
 }
 @media (max-width: 1119px) {
   .in-grove {
-    --forest-height: clamp(306px, 230px + 19vw, 440px);
-    --sky-height: calc(var(--forest-height) - var(--mast-height) + 16px);
+    --forest-height: clamp(329px, 308px + 7vw, 370px);
+    --sky-height: calc(var(--forest-height) - var(--mast-height));
   }
   .bamboo {
     mask-image:
-      linear-gradient(to bottom, #000 calc(var(--light-top) - 74px), transparent var(--light-top)),
+      linear-gradient(to bottom, #000 calc(var(--light-top) - 46px), transparent var(--light-top)),
       linear-gradient(to bottom, transparent var(--light-end), #000 calc(var(--light-end) + 95px)),
       linear-gradient(to right, #0005, #0001 12%, #0001 88%, #0005);
   }

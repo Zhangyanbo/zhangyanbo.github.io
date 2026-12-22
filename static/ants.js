@@ -54,29 +54,46 @@ function network(random, shoots) {
     }
     return { end, costs }
   }
-  return {
-    edges,
-    nest: target(55 + random() * 146, 418),
-    food: [target(40 + random() * 81, 25), target(208 + random() * 74, 40 + random() * 68)],
+  // The nest and foraging sites sit on different arcs of the clearing.
+  const site = (angle) =>
+    target(
+      patch.width * (0.5 + (0.33 + 0.1 * random()) * Math.cos(angle)),
+      patch.length * (0.5 + (0.34 + 0.1 * random()) * Math.sin(angle)),
+    )
+  const bearing = random() * 2 * Math.PI
+  const nest = site(bearing)
+  const food = [site(bearing + 1.95 + random()), site(bearing - 1.95 - random())]
+  if (random() < 0.35) food.push(site(bearing + 1.05))
+  return { edges, nest, food }
+}
+
+// Keep a passable corridor between sheaths and around the edge of the patch.
+function sprouts(random) {
+  const shoots = []
+  const count = 3 + Math.floor(random() * 5)
+  for (let i = 0; i < 100 && shoots.length < count; i++) {
+    const r = 12 + 27 * random() ** 1.5
+    const p = {
+      x: r + 48 + random() * (patch.width - 2 * (r + 48)),
+      y: r + 48 + random() * (patch.length - 2 * (r + 48)),
+      r,
+    }
+    if (shoots.some((s) => distance(p, s) < r + s.r + 51)) continue
+    shoots.push({
+      ...p,
+      phase: random() * 2 * Math.PI,
+      layers: 7 + Math.floor(random() * 7),
+      twist: (random() < 0.5 ? -1 : 1) * (2.1 + 0.51 * random()),
+      lean: 0.08 + 0.55 * random(),
+      tip: 0.97 + 0.31 * random(),
+    })
   }
+  return shoots
 }
 
 export function colony(seed, count = 43) {
   const random = randomSource(seed ^ 0xa42bf)
-  const shoots = [
-    [131, 298, 39],
-    [188, 167, 32],
-    [56, 108, 18],
-    [267, 365, 23],
-    [272, 241, 15],
-    [48, 221, 14],
-  ]
-    .slice(0, 3 + Math.floor(random() * 4))
-    .map(([x, y, r]) => ({
-      x: x + random() * 48 - 24,
-      y: y + random() * 44 - 22,
-      r: r * (0.78 + random() * 0.31),
-    }))
+  const shoots = sprouts(randomSource(seed ^ 0x87b14215))
   const { nest, food, edges } = network(random, shoots)
   function plan(start, goal) {
     let here = start,
@@ -118,7 +135,7 @@ export function colony(seed, count = 43) {
   }
   // The first visitors see established traffic instead of a mass at the nest.
   for (let i = 0; i < 90; i++) {
-    reward(plan(nest.end, food[i % 2]))
+    reward(plan(nest.end, food[i % food.length]))
     if (i % 6 === 0) evaporate(0.85)
   }
   function depart(ant, start, goal) {
@@ -137,7 +154,7 @@ export function colony(seed, count = 43) {
       if (++a.index === a.route.trail.length) {
         const endpoint = a.route.path.at(-1)
         reward(a.route)
-        depart(a, endpoint, a.loaded ? food[Number(random() < 0.48)] : nest)
+        depart(a, endpoint, a.loaded ? food[Math.floor(random() * food.length)] : nest)
         a.pause = 0.15 + 0.65 * random()
       }
     }
@@ -156,11 +173,14 @@ export function colony(seed, count = 43) {
       speed: 18 + random() * 13,
       phase: random() * 6.28,
       angle: 0,
-      size: 0.85 + random() * 0.32,
+      size: 0.72 + random() * 0.48,
+      abdomen: 0.8 + random() * 0.45,
+      head: 0.85 + random() * 0.32,
+      legs: 0.81 + random() * 0.48,
     }
-    const source = food[i % 2].end
-    if (i % 4 < 2) depart(a, nest.end, food[i % 2])
-    else depart(a, source, nest)
+    const source = food[i % food.length]
+    if (random() < 0.5) depart(a, nest.end, source)
+    else depart(a, source.end, nest)
     a.walked = random() * a.route.length
     position(a, 0)
     a.x = a.targetX
