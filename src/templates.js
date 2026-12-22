@@ -199,7 +199,7 @@ ${
       ),
       `<div class="wrap inside insights">
         <div class="section-top">${heading}</div>
-        ${items.join('\n')}
+        <div class="insight-list">${items.join('\n')}</div>
       </div>`,
     )
   }

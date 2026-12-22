@@ -18,7 +18,8 @@ theme.onclick = () => {
   root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'
 }
 
-if (document.querySelector('.insights')) {
+const insights = document.querySelector('.insight-list')
+if (insights) {
   const locale = document.querySelector('.locale')
   const syncInsight = () => {
     const insight = document.getElementById(location.hash.slice(1))
@@ -26,6 +27,21 @@ if (document.querySelector('.insights')) {
   }
   syncInsight()
   window.addEventListener('hashchange', syncInsight)
+}
+
+// Grid places each note in the first free column, preserving source and tab order.
+if (insights?.childElementCount > 1) {
+  const step = 4
+  const notes = [...insights.children]
+  const layout = () => {
+    if (getComputedStyle(insights).display !== 'grid') return
+    const rows = notes.map((note) => Math.ceil(note.getBoundingClientRect().height / step))
+    notes.forEach((note, i) => note.style.setProperty('--rows', rows[i]))
+    insights.style.setProperty('--row-step', step + 'px')
+  }
+  layout()
+  document.fonts.ready.then(layout)
+  window.addEventListener('resize', layout)
 }
 
 const dialog = document.querySelector('dialog')

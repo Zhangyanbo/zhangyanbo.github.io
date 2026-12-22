@@ -577,6 +577,34 @@ body:has(.prose) .land {
 .insight-labels [aria-current] {
   color: var(--link);
 }
+@media screen and (min-width: 840px) {
+  .insights:has(.insight + .insight) {
+    --width: 940px;
+  }
+  .insight-list:has(.insight + .insight) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: var(--row-step, auto);
+    column-gap: clamp(36px, 4.2vw, 56px);
+    align-items: start;
+  }
+  .insight:not(:only-child) {
+    grid-row-end: span var(--rows, 1);
+    grid-template-columns: 36px minmax(0, 1fr);
+    padding-block: 26px;
+  }
+  .insight:nth-child(2) {
+    border-top: 0;
+  }
+  .insight:not(:only-child) .prose {
+    font-size: 17px;
+    line-height: 1.85;
+  }
+  .insight:not(:only-child) .prose:lang(en) {
+    font-size: 19px;
+    line-height: 1.62;
+  }
+}
 
 /* Research and publications */
 .overview {
