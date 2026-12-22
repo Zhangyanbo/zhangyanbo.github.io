@@ -18,6 +18,16 @@ theme.onclick = () => {
   root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'
 }
 
+if (document.querySelector('.insights')) {
+  const locale = document.querySelector('.locale')
+  const syncInsight = () => {
+    const insight = document.getElementById(location.hash.slice(1))
+    locale.hash = insight?.matches('.insight') ? insight.id : ''
+  }
+  syncInsight()
+  window.addEventListener('hashchange', syncInsight)
+}
+
 const dialog = document.querySelector('dialog')
 if (dialog && dialog.showModal) {
   document.querySelectorAll('a.zoom').forEach(

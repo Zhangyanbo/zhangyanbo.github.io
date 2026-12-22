@@ -27,12 +27,14 @@ export function templates(site, lang) {
   const home = t('首页', 'Home')
   const research = t('研究', 'Research')
   const blog = t('博客', 'Blog')
+  const insightsTitle = t('顿悟', 'Insights')
   const all = t('全部文章', 'All posts')
   const mins = (post) => t(`${post.minutes} 分钟`, `${post.minutes} min read`)
   const nav = [
     ['', home],
     ['research/', research],
     ['blog/', blog],
+    ['insights/', insightsTitle],
   ]
   const ext = (url, text) => `<a href="${escape(url)}">${text}${icon('out')}</a>`
 
@@ -63,7 +65,6 @@ ${
 <link rel="alternate" hreflang="en" href="${site.url}/${localizedPath('en', path)}">`
     : ''
 }
-<link rel="alternate" type="application/rss+xml" href="${href('blog/index.xml')}" title="${site.site}">
 <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/geist.woff2">
 <script>document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'</script>
@@ -105,7 +106,7 @@ ${
 <main id="main">${body}</main>
 <footer class="wrap foot"><span>© ${new Date().getFullYear()} ${site.name}</span>
   <a class="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/">CC BY-NC-ND 4.0</a>
-  <a href="${href('blog/index.xml')}">RSS</a><a href="#top" aria-label="${t('回到顶部', 'Back to top')}">${icon('up')}</a>
+  <a href="#top" aria-label="${t('回到顶部', 'Back to top')}">${icon('up')}</a>
 </footer>
 </body></html>`
   }
@@ -166,9 +167,40 @@ ${
       blog,
       posts.map((p) => p.title).join(' · '),
       `
-      <div class="wrap inside"><div class="section-top"><h1>${blog}</h1>
-      <a href="${href('blog/index.xml')}">${t('订阅 RSS', 'RSS feed')}${icon('out')}</a></div>
+      <div class="wrap inside"><div class="section-top"><h1>${blog}</h1></div>
       ${list(posts)}</div>`,
+    )
+  }
+
+  function insights(notes, selected) {
+    const path = (tag) => (tag ? 'insights/' + tag.slug + '/' : 'insights/')
+    const items = notes.map(({ id, number, labels, html }) => {
+      const link = t(`第 ${number} 则顿悟的链接`, `Permalink to insight ${number}`)
+      const tags = labels.map((label) =>
+        label === selected
+          ? `<span aria-current="page">${escape(label.text)}</span>`
+          : `<a rel="tag" href="${href(path(label))}">${escape(label.text)}</a>`,
+      )
+      return `<article class="insight" id="${id}">
+        <a class="insight-number" href="#${id}" aria-label="${link}">${String(number).padStart(2, '0')}</a>
+        <div class="prose">${html}</div>
+        <footer class="insight-labels">${tags.join('')}</footer>
+      </article>`
+    })
+    const heading = selected
+      ? `<h1 class="topic">${escape(selected.text)}</h1><a href="${href('insights/')}">${t('全部顿悟', 'All insights')}</a>`
+      : `<h1>${insightsTitle}</h1>`
+    return page(
+      path(selected),
+      selected ? selected.text + ' · ' + insightsTitle : insightsTitle,
+      t(
+        '章彦博关于智能、复杂性与科学审美的短记。',
+        'Short notes by Yanbo Zhang on intelligence, complexity, and scientific taste.',
+      ),
+      `<div class="wrap inside insights">
+        <div class="section-top">${heading}</div>
+        ${items.join('\n')}
+      </div>`,
     )
   }
 
@@ -214,7 +246,8 @@ ${
   function authors(paper) {
     return paper.authors
       .map(
-        (a, i) => (a === site.name ? `<b>${site.name}</b>` : escape(a)) + (i < paper.equal ? '*' : ''),
+        (a, i) =>
+          (a === site.name ? `<b>${site.name}</b>` : escape(a)) + (i < paper.equal ? '*' : ''),
       )
       .join(', ')
   }
@@ -257,5 +290,5 @@ ${
       </div>`,
     )
   }
-  return { index, archive, article, work, page }
+  return { index, archive, insights, article, work, page }
 }

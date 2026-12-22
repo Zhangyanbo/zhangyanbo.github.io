@@ -1,0 +1,144 @@
+labels:
+  哲学: Philosophy
+  集体智能: Collective intelligence
+  表征学习: Representation learning
+  复杂性理论: Complexity theory
+  不可计算: Uncomputability
+  不可判定性: Undecidability
+  审美: Aesthetics
+
+notes:
+  - id: mimetic-desire
+    labels: [集体智能, 哲学]
+    zh: |
+      勒内·吉拉尔的模仿理论认为，人的欲望并非源自自己的内心，而是一种模仿——经由他人之所欲，变成自己的欲望（《浪漫的谎言与小说的真实》）。
+
+      生物的集体智能也常常如此——鸟群与鱼群，都是在「模仿」的底色之上，添加一些别的动力学。我们甚至可以这样解读鸟的行为：「边上的鸟想要向右，因此我也有了这个欲望」。而这种模仿最终会传播到整个群体，形成集体智能。
+
+      吉拉尔的人类学理论，或许能为集体智能 / 终极 AI 指明方向。
+    en: |
+      In René Girard’s account of mimetic desire, what we want originates outside us. We imitate other people’s desires until they become our own (*Deceit, Desire, and the Novel*).
+
+      Collective intelligence in nature often works much the same way. In flocks of birds and schools of fish, a few other dynamics are layered on top of imitation. You might even imagine a bird thinking, “The bird next to me wants to turn right. Now I want to turn right, too.” As this impulse spreads through the flock, collective intelligence emerges.
+
+      Perhaps Girard’s anthropology can point the way toward a better understanding of collective intelligence, and even toward the ultimate form of AI.
+
+  - id: jepa
+    labels: [表征学习]
+    zh: |
+      我一直不明白，为什么 LeCun 要把 JEPA 和生成式预测模型说成是对立的。JEPA 预测的是潜变量的演化，而每个潜变量都对应一个微观状态上的分布——这恰恰就是生成模型所做的。生成模型**并不会**预测精确的像素值。从这个角度看，这两种方法在数学上是统一的。
+    en: |
+      I’ve never understood why LeCun pits JEPA against generative models for prediction. JEPA predicts how latent variables evolve. Each value of a latent variable corresponds to a distribution over microstates, and modeling such distributions is precisely what generative models do. They **do not** predict exact pixel values. Seen this way, the two approaches are mathematically unified.
+
+  - id: undecidability
+    labels: [不可计算, 不可判定性, 复杂性理论]
+    zh: |
+      Kolmogorov 复杂度通过 AIXI 框架产生智能；MDL 借由 epiplexity 产生复杂的结构；第二递归定理则能通过「功能等价」引出自指、自我反省、自我复制的程序。
+
+      它们的共同点在于不可计算、不可判定。似乎所有与智能、意识相关的话题，都总能在不可判定问题中找到倒影。
+
+      我认为这不是巧合。只有面对这类不可判定的问题，生命才能倾注无穷的算力，而且永远「进一步有一步的欢喜」。Scaling law 应当有这样一种读法：要将算力投入那些永远不会被算力吞噬的问题中。
+    en: |
+      Kolmogorov complexity gives rise to intelligence through the AIXI framework. The minimum description length principle (MDL) gives rise to complex structures through epiplexity. And through “functional equivalence,” the second recursion theorem gives us programs that can refer to themselves, reflect on themselves, and replicate themselves.
+
+      What they share is a connection to uncomputability and undecidability. Nearly every question about intelligence or consciousness seems to have its reflection in an undecidable problem.
+
+      I doubt this is a coincidence. Only when faced with such problems can life pour in computation without end and still find “fresh delight in every step forward.” I read scaling laws as an invitation to spend compute on problems that no amount of compute can ever exhaust.
+
+  - id: scientific-taste
+    labels: [审美, 哲学]
+    zh: |
+      科学中审美的本质就是长期主义。一时的风尚、作者的痕迹，都会被时间洗去。而留下来的常常都更接近本质——因为它既要能取悦众人，又要取悦长久，而作者的痕迹恰恰是最不可能穿越时间的东西。
+
+      从这个角度来看，高明的审美反而具有某种客观性。就如温伯格在《终极理论之梦》中解释的那样：物理的美是「刚性」与「必然感」——这里没有作者发挥的空间。
+
+      反面教材不计其数，我最熟悉的就是整合信息论——它处处透着作者本人的选择，却没有展现出「自然的必然」。
+
+      曹子桓在《典论》中说：「文章者，经国之大业，不朽之盛事」，其不朽者，恰恰在于审美。
+    en: |
+      At heart, scientific taste means taking the long view. Time washes away the fashions of the moment and the traces of the author. What survives tends to come closer to the essence of things. It has to please many, and please them for a long time. Of all things, the author’s imprint is perhaps the least likely to endure.
+
+      Seen this way, the finest taste has a curious objectivity to it. As Steven Weinberg explains in *Dreams of a Final Theory*, the beauty of physics lies in its “rigidity” and its “sense of inevitability.” There’s no room for the author to improvise.
+
+      Counterexamples abound. The one I know best is integrated information theory. I see its authors’ choices everywhere, and nowhere do I see the inevitability of nature.
+
+      In the *Dianlun*, Cao Zihuan writes, “Writing is a great undertaking of statecraft and a glorious path to immortality.” What gives it that immortality, I think, is taste.
+
+  - id: mortal-computing
+    labels: [哲学]
+    zh: |
+      当前的 AI 在根本上无需一个自我，很大程度上源于其「不朽计算」（Immortal computing）的性质——既然自身不会改变，那也无需了解自身的边界。相反，「凡人计算」（mortal computing）却恰恰需要一个自我，因为自我一直在变化。要保住主体，必须明确「自我」。
+
+      我认为，世界模型、强化学习、经济学、博弈、「凡人计算」、存算一体，将在这里产生奇妙的交汇。
+
+      大的，💊来了
+    en: |
+      Today’s AI has little fundamental need for a self. I think that’s largely because it runs on “immortal computing.” If you never change, why bother finding out where you end and the rest of the world begins? “Mortal computing,” on the other hand, needs a self precisely because that self keeps changing. To survive as a subject, you have to know what counts as “you.”
+
+      I think this is where world models, reinforcement learning, economics, games, mortal computing, and in-memory computing will come together in fascinating ways.
+
+      Something big is coming 💊
+
+  - id: games-and-intelligence
+    labels: [集体智能, 复杂性理论, 不可计算]
+    zh: |
+      「困难」与「智能」是一体两面的。
+
+      我一直都有一个非常强烈的信念与直觉——智能来自博弈，智能来自游戏。在社会尺度上，理性个体的博弈产生了非常丰富的社会组织、产生了理性的群体。博弈、理性、自私，似乎可以跨越尺度，不受 More is Different 的影响。反过来，或许神经元也是自私的。
+
+      有趣的是，多主体博弈是 NP-hard 的。但我却将此视为好消息——几乎所有的智能理论，都不可避免地和 NP-hard、不可计算纠缠在一起——比如索罗门诺夫归纳需要不可计算的 Kolmogorov 复杂度，这里的 NP-hard，恰恰是「博弈蕴含高水平智能」的线索。
+    en: |
+      Difficulty and intelligence are two sides of the same coin.
+
+      I’ve always had a strong intuition, almost a conviction, that intelligence comes from strategic interaction, from play. At the scale of a society, the games rational individuals play give rise to a remarkable variety of social organizations and to groups that are themselves rational. Games, rationality, and selfishness seem to travel across scales, immune to the dictum “More Is Different.” Take that thought in the other direction and perhaps neurons are selfish, too.
+
+      Curiously, multi-agent games are NP-hard. I take that as good news. Almost every theory of intelligence gets entangled with NP-hardness or uncomputability sooner or later. Solomonoff induction, for instance, relies on Kolmogorov complexity, which is uncomputable. To me, NP-hardness here is a clue that games harbor intelligence of a very high order.
+
+  - id: approval
+    labels: [哲学]
+    zh: |
+      国内的学界奉行一种「扎实文化」——用最难的数学，写最难的文章，用最多的公式，然后你就扎实了。甚至，一个「扎实的人」是更阳刚的；反之，一个靠直觉思考的人就是阴柔的、不够质朴刚健的。
+
+      我认为「扎实文化」部分源自「批准文化」：从小学到高中，要做什么事，都得求得一个批准。不然你就是调皮的、你就是离经叛道的。
+
+      终于，这帮人在数学里找到了至高的裁判，通过扎实的推导获得了终极的批准——拿着这至高的批准，终于能挺直腰杆说话，阳刚起来了！
+
+      然而，扎实的人终究是不自由的。他们没有许愿的自由，没有跨越迷雾追寻的自由。在「必然」的迷宫之中，找不到偶然的发现。
+    en: |
+      Chinese academia has a cult of “rigor.” Use the hardest math, write the most impenetrable papers, pack in as many equations as you can, and there you are. You’re rigorous. There’s even something more manly about a “rigorous” scholar. Someone who thinks by intuition is effeminate, lacking in plain, rugged vigor.
+
+      I think this cult of rigor owes something to a culture of asking permission. From elementary school through high school, whatever you want to do, you have to get someone’s approval first. Otherwise you’re a troublemaker, a heretic.
+
+      At last, in mathematics, these people have found the supreme arbiter. A rigorous derivation wins them the ultimate stamp of approval. With it in hand, they can finally stand up straight and speak like men!
+
+      For all their rigor, they’re never free. They have no freedom to make a wish, no freedom to follow it into the fog. In the labyrinth of necessity, they never stumble upon a chance discovery.
+
+  - id: poetry
+    labels: [审美, 复杂性理论]
+    zh: |
+      整合信息度量的就是诗翻译时损失的信息
+    en: |
+      Integrated information measures exactly what gets lost when you translate a poem.
+
+  - id: compression-and-trust
+    labels: [哲学]
+    zh: |
+      压缩和信任是不可分的
+
+      科学家把繁复的实验细节压缩成论文——提供方法，并承诺结果。而后，其他人便可以验证、证伪。反复如此，达成信任。
+
+      把经验压缩，可以看作一种勇敢而脆弱的外推——「我们根据有限的观测，推测未曾观测之处的行为」。每一次压缩，一方面暴露了一个可被攻击的弱点，另一方面也提供了波普尔所谓的可证伪性。
+
+      由此可见，压缩与信任是一体的，它们都和泛化有关。
+
+      人类因为 AI 的幻觉而不信任 AI。这种信任危机的解药可能就在于压缩与验证：AI agent 需要时时压缩其所做的、所承诺的，并让其他 AI 解压并验证。
+    en: |
+      Compression and trust are inseparable.
+
+      Scientists compress the intricate details of an experiment into a paper. They set out a method and stand behind a result. Others can then verify or falsify the claim. This happens over and over, and trust builds.
+
+      To compress experience is to make a bold but fragile extrapolation. “From the little we’ve observed, we infer how things will behave where we haven’t looked.” Every act of compression exposes a point of vulnerability. That very vulnerability gives us what Popper called falsifiability.
+
+      Compression and trust are bound up with each other. Both have to do with generalization.
+
+      People distrust AI because it hallucinates. Perhaps the remedy lies in compression and verification. AI agents should continually compress what they’ve done and what they’ve promised to do, so other agents can decompress it and check it.

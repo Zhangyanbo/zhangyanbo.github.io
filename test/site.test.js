@@ -38,6 +38,64 @@ test('Local links, figures, downloads and in-page anchors resolve', () => {
   assert.deepEqual(missing, [])
 })
 
+test('No subscription links, autodiscovery or feed files remain on any route', () => {
+  assert.deepEqual(
+    files.filter((f) => f.endsWith('.xml')),
+    ['sitemap.xml'],
+  )
+  for (const path of pages)
+    assert.doesNotMatch(read(path), /\bRSS\b|订阅|index\.xml|atom\+xml/i, path)
+})
+
+test('Insights and their labels share stable bilingual links and retain their order', () => {
+  const { url } = parse(readFileSync('content/site.yaml', 'utf8'))
+  const { notes, labels } = parse(readFileSync('content/insights.yaml', 'utf8'))
+  const ids = notes.map((note) => note.id)
+  for (const root of ['', 'en/']) {
+    const path = root + 'insights/'
+    const title = root ? 'Insights' : '顿悟'
+    const html = read(path + 'index.html')
+    assert.ok(html.includes(`href="/${path}" aria-current="page">${title}</a>`))
+    assert.ok(html.includes(`class="locale" href="/${root ? '' : 'en/'}insights/"`))
+    assert.ok(read('sitemap.xml').includes(`<loc>${url}/${path}</loc>`))
+    const entries = [
+      ...html.matchAll(/<article class="insight" id="([^"]+)">([\s\S]*?)<\/article>/g),
+    ]
+    assert.deepEqual(
+      entries.map((m) => m[1]),
+      ids,
+    )
+    for (const [i, [, id, content]] of entries.entries()) {
+      const permalink = content.match(/<a class="insight-number"[^>]*>\d+<\/a>/)[0]
+      assert.ok(permalink.includes(`href="#${id}"`))
+      assert.ok(permalink.endsWith(`>${String(i + 1).padStart(2, '0')}</a>`))
+      assert.match(content, /<div class="prose"><p>.+<\/p>/)
+      const tags = [...content.matchAll(/<a rel="tag" href="([^"]+)">([^<]+)<\/a>/g)]
+      assert.deepEqual(
+        tags.map((m) => m[2]),
+        notes[i].labels.map((zh) => (root ? labels[zh] : zh)),
+      )
+      for (const [j, [, link]] of tags.entries()) {
+        const page = read(index(link.slice(1)))
+        const selected = notes[i].labels[j]
+        const matches = notes.filter((note) => note.labels.includes(selected))
+        assert.deepEqual(
+          [...page.matchAll(/<article class="insight" id="([^"]+)">/g)].map((m) => m[1]),
+          matches.map((note) => note.id),
+        )
+        assert.ok(page.includes(permalink))
+        assert.ok(page.includes(`href="/${path}">${root ? 'All insights' : '全部顿悟'}</a>`))
+      }
+    }
+  }
+  for (const path of pages) {
+    const html = read(path)
+    if (html.includes('http-equiv="refresh"')) continue
+    const root = html.includes('<html lang="en">') ? 'en/' : ''
+    assert.ok(html.includes(`href="/${root}insights/"`), path)
+  }
+})
+
 test('The crane and fish marks keep a solid white moon in every SVG size', () => {
   const logo = read('mark.svg')
   const favicon = read('favicon.svg')
@@ -145,7 +203,9 @@ test('All former site pages redirect to existing pages on the new domain', () =>
 })
 
 test('Private sources stay out of the public bundle', () => {
-  assert.ok(!files.some((f) => /(^|\/)(main\.pdf|\.legacy|\.git|\.DS_Store)$|\.(md|yaml|yml)$/.test(f)))
+  assert.ok(
+    !files.some((f) => /(^|\/)(main\.pdf|\.legacy|\.git|\.DS_Store)$|\.(md|yaml|yml)$/.test(f)),
+  )
   for (const p of pages) assert.doesNotMatch(read(p), /localhost|127\.0\.0\.1|main\.pdf|HugoBlox/)
 })
 

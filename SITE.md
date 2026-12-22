@@ -12,11 +12,12 @@
 | --- | --- |
 | 简介、教育背景、社交链接、首页精选文章及排序 | [content/site.yaml](content/site.yaml) |
 | 中英文研究介绍 | [中文](content/research.zh.md) 和 [英文](content/research.en.md) |
+| 顿悟 / Insights | [content/insights.yaml](content/insights.yaml)，按列表顺序显示 |
 | 论文、作者、摘要、原文与代码链接 | [content/papers.yaml](content/papers.yaml)，按列表顺序显示 |
 | 论文插图与 BibTeX | [content/papers/](content/papers/)，引用文件名与论文 id 一致 |
 | 照片和简历 | `static/yanbo.webp` 与 `static/cv.pdf` |
 | 字体、间距、太阳位置、移动版、深浅色 | [static/style.css](static/style.css) |
-| 首页、博客、研究页的结构 | [src/templates.js](src/templates.js) |
+| 首页、博客、顿悟、研究页的结构 | [src/templates.js](src/templates.js) |
 | 鹤鱼站标、导航栏标志、浏览器标签页图标 | [src/mark.js](src/mark.js) |
 | 日月、云层和文章缩略图 | [src/art.js](src/art.js) |
 | 河道、地形和滚动预加载 | [static/river.js](static/river.js) 与 [static/landscape.js](static/landscape.js) |
@@ -35,7 +36,7 @@
 
 站标有三种纯 SVG 画法。完整云纹版位于 `/mark.svg`，导航栏内嵌加粗云线的版本，标签页使用 `/favicon.svg`，只保留鹤、鱼和日月。深色模式下，鹤与鱼转为浅色。月轮和云朵始终填白，避免背景透进图形。
 
-中英文首页、博客列表、研究页和 404 页共用山水背景。生成器在 [src/terrain.js](src/terrain.js) 中按页面输出路径计算固定种子，根网址的英文首页保留种子 0。刷新页面、切换主题、打开目录锚点或新增文章不会改变现有页面的山水。更改文章路径会改变它的种子。没有 JavaScript 时显示用同一种子生成的静态山水。
+中英文首页、博客列表、顿悟、研究页和 404 页共用山水背景。生成器在 [src/terrain.js](src/terrain.js) 中按页面输出路径计算固定种子，根网址的英文首页保留种子 0。刷新页面、切换主题、打开目录锚点或新增文章不会改变现有页面的山水。更改文章路径会改变它的种子。没有 JavaScript 时显示用同一种子生成的静态山水。
 
 [static/style.css](static/style.css) 中的 `--mast-height` 决定置顶导航的高度及正文锚点的滚动留白。导航的背景随滚动淡入，下缘渐隐。全站在首次绘制前读取系统明暗模式，并监听系统外观变化。顶部按钮只临时切换当前页面的主题，刷新或进入新页面后继续跟随系统。
 
@@ -64,6 +65,23 @@
 | `tree` | 从一颗种子分出的根系 |
 | `depth` | 穿过螺旋的红线 |
 | `diffusion` | 散开的蒲公英种子 |
+
+### 写一则顿悟
+
+在 [content/insights.yaml](content/insights.yaml) 的 `notes` 列表中按希望展示的顺序插入一条记录。中文和英文都可以使用 Markdown，段落之间留一行空行。无需标题和日期。
+
+```yaml
+  - id: example-note
+    labels: [哲学, 审美]
+    zh: |
+      一则短记。
+    en: |
+      A short note.
+```
+
+每则的 `id` 由小写英文字母、数字和连字符组成，须保持唯一。点击编号即可定位到这一则，例如 `/insights/#example-note` 和 `/en/insights/#example-note`。调整顺序时保留原来的 `id`，分享过的链接就能继续使用。
+
+每则至少选一个标签，填写文件开头 `labels` 中的中文名称。构建时会生成两种语言的标签页。添加新标签时在文件开头填写中文名和英文译名，英文名转小写并用连字符替代空格后用作网址。
 
 ### 发一篇文章
 
@@ -98,4 +116,4 @@ art: field
 
 [根网址](https://zhangyanbo.github.io/) 直接显示英文首页，原来的 `/en/` 自动跳转到根网址。[中文首页](https://zhangyanbo.github.io/zh/) 在 `/zh/`。中英文子页面沿用各自的网址。旧的文章地址由 [src/build.js](src/build.js) 映射到新页面，跳转保留查询参数与页面锚点。
 
-[个人资料仓库](https://github.com/Zhangyanbo/Zhangyanbo) 的 `gh-pages` 分支只为旧站的 `/Zhangyanbo/` 路径提供静态跳转及原有的简历、引用与订阅链接。日常更新只需维护站点仓库。若要修改旧地址的映射，测试完成后将 `dist/Zhangyanbo/` 下的内容同步到该分支根目录，保留 `.nojekyll`。旧站的 `main` 分支保留个人资料和历史版本。
+[个人资料仓库](https://github.com/Zhangyanbo/Zhangyanbo) 的 `gh-pages` 分支只为旧站的 `/Zhangyanbo/` 路径提供静态跳转及原有的简历与引用链接。日常更新只需维护站点仓库。若要修改旧地址的映射，测试完成后将 `dist/Zhangyanbo/` 下的内容同步到该分支根目录，保留 `.nojekyll`。旧站的 `main` 分支保留个人资料和历史版本。

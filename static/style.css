@@ -209,6 +209,7 @@ button:hover {
 .mast nav a {
   position: relative;
   min-height: 42px;
+  white-space: nowrap;
 }
 .mast nav [aria-current] {
   font-weight: 620;
@@ -521,6 +522,60 @@ body:has(.prose) .land {
 }
 .inside > .section-top {
   padding-bottom: 26px;
+}
+
+/* Insights */
+.insights {
+  --width: 736px;
+}
+.insights .topic {
+  font-size: clamp(24px, 5vw, 36px);
+  text-wrap: balance;
+}
+.insights .section-top a {
+  flex-shrink: 0;
+}
+.insight {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr);
+  padding-block: 32px;
+}
+.insight + .insight {
+  border-top: 1px solid var(--line);
+}
+.insight-number {
+  align-self: start;
+  font: 13px/34px var(--mono);
+  color: var(--muted);
+}
+.insight-number:hover,
+.insight:target .insight-number {
+  color: var(--link);
+}
+.insight .prose p {
+  margin: 0;
+  text-wrap: pretty;
+}
+.insight .prose p + p {
+  margin-top: 0.7em;
+}
+.insight-labels {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 2;
+}
+.insight-labels > *::before {
+  content: '#';
+  margin-right: 0.18em;
+  opacity: 0.65;
+}
+.insight-labels [aria-current] {
+  color: var(--link);
 }
 
 /* Research and publications */
@@ -1095,6 +1150,14 @@ body:has(dialog[open]) {
   .inside > .section-top {
     padding-bottom: 15px;
   }
+  .insight {
+    grid-template-columns: 34px minmax(0, 1fr);
+    padding-block: 24px;
+  }
+  .insight-number {
+    font-size: 12px;
+    line-height: 31px;
+  }
   h2 {
     font-size: 22px;
   }
@@ -1260,6 +1323,12 @@ body:has(dialog[open]) {
     gap: 12px;
   }
 }
+@media (max-width: 480px) {
+  .brand:lang(en) {
+    font-size: 0;
+    gap: 0;
+  }
+}
 @media (max-width: 416px) {
   .mast nav {
     gap: 12px;
@@ -1296,7 +1365,7 @@ body:has(dialog[open]) {
   }
 }
 @media (max-width: 360px) {
-  .brand:lang(en) {
+  .brand {
     font-size: 0;
     gap: 0;
   }
@@ -1319,6 +1388,18 @@ body:has(dialog[open]) {
   .paper-head dl {
     justify-content: flex-start;
     column-gap: 25px;
+  }
+}
+@media (max-width: 345px) {
+  .mast {
+    padding-inline: 12px;
+  }
+  .mast nav {
+    gap: 9px;
+    font-size: 12px;
+  }
+  .theme {
+    margin-left: -8px;
   }
 }
 @media (min-width: 1200px) {

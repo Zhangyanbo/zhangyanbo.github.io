@@ -1,7 +1,7 @@
 import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { parse } from 'yaml'
-import { read, render, post, escape } from './markdown.js'
+import { read, render, post } from './markdown.js'
 import { localizedPath, templates } from './templates.js'
 import { initialStates } from './initial.js'
 import { panorama, valley } from './terrain.js'
@@ -10,6 +10,24 @@ import { logo, favicon } from './mark.js'
 
 const site = parse(read('content/site.yaml'))
 const papers = parse(read('content/papers.yaml'))
+const { labels, notes: insights } = parse(read('content/insights.yaml'))
+const slugPattern = /^[a-z0-9]+(-[a-z0-9]+)*$/
+const topics = new Map()
+for (const [zh, en] of Object.entries(labels)) {
+  const slug = en.toLowerCase().replaceAll(' ', '-')
+  if (!slugPattern.test(slug) || topics.has(slug))
+    throw new Error('Invalid or duplicate topic: ' + slug)
+  topics.set(slug, { zh, en })
+}
+const insightIds = new Set(['top', 'main'])
+for (const { id, zh, en, labels: tags } of insights) {
+  if (typeof id !== 'string' || !slugPattern.test(id) || insightIds.has(id))
+    throw new Error('Invalid or duplicate insight id: ' + id)
+  if (!zh?.trim() || !en?.trim()) throw new Error('Missing insight translation: ' + id)
+  if (!Array.isArray(tags) || !tags.length || tags.some((label) => !Object.hasOwn(labels, label)))
+    throw new Error('Missing or unknown insight label: ' + id)
+  insightIds.add(id)
+}
 const slugs = readdirSync('content/posts', { withFileTypes: true })
   .filter((f) => f.isDirectory())
   .map((f) => f.name)
@@ -46,21 +64,6 @@ write('favicon.svg', favicon)
 write('art/birds.svg', flight())
 for (const [key, svg] of Object.entries(prints())) write('art/' + key + '.svg', svg)
 
-function feed(root, posts) {
-  const base = site.url + '/' + root + 'blog/'
-  return `<?xml version="1.0" encoding="utf-8"?>
-<rss version="2.0"><channel><title>${site.site} · ${site.name}</title>
-<link>${base}</link><description>${site.name} · ${site.nameZh}</description>
-${posts
-  .map(
-    (p) => `<item><title>${escape(p.title)}</title><link>${base}${p.slug}/</link>
-<guid>${base}${p.slug}/</guid><pubDate>${new Date(p.date).toUTCString()}</pubDate>
-<description>${escape(p.summary)}</description></item>`,
-  )
-  .join('\n')}
-</channel></rss>`
-}
-
 function redirect(from, to) {
   write(
     from + 'index.html',
@@ -83,10 +86,23 @@ for (const lang of ['zh', 'en']) {
     }))
     .sort((a, b) => b.date.localeCompare(a.date))
   const overview = render(read(`content/research.${lang}.md`), lang).html
+  const tags = new Map()
+  for (const [slug, topic] of topics) tags.set(topic.zh, { slug, text: topic[lang] })
+  const notes = insights.map((note, i) => ({
+    id: note.id,
+    number: i + 1,
+    labels: note.labels.map((label) => tags.get(label)),
+    html: render(note[lang], lang).html.trim(),
+  }))
   const home = localizedPath(lang)
   output(home, ui.index(posts, papers))
   const sectionStart = paths.length
   output(root + 'blog/', ui.archive(posts))
+  output(root + 'insights/', ui.insights(notes))
+  for (const tag of tags.values()) {
+    const matches = notes.filter((note) => note.labels.includes(tag))
+    if (matches.length) output(root + 'insights/' + tag.slug + '/', ui.insights(matches, tag))
+  }
   output(root + 'research/', ui.work(papers, overview))
   posts.forEach((p, i) =>
     output(root + 'blog/' + p.slug + '/', ui.article(p, posts[(i + 1) % posts.length])),
@@ -136,19 +152,18 @@ for (const lang of ['zh', 'en']) {
   for (const [from, to] of Object.entries(aliases)) {
     if (/^(tags|project)\//.test(from)) aliases[from + 'page/1/'] = to
   }
-  for (const [from, to] of Object.entries(aliases)) redirect(root + from, '/' + localizedPath(lang, to))
+  for (const [from, to] of Object.entries(aliases))
+    redirect(root + from, '/' + localizedPath(lang, to))
   // Both the user site and a legacy project Pages deployment can serve these files.
   const variants = lang === 'zh' ? ['zh/', 'Zhangyanbo/zh/', 'Zhangyanbo/'] : ['Zhangyanbo/en/']
   for (const base of variants) {
     if (base !== home) redirect(base, base === 'Zhangyanbo/' ? '/' : '/' + home)
-    for (const path of paths.slice(sectionStart)) redirect(base + path.slice(root.length), '/' + path)
+    for (const path of paths.slice(sectionStart))
+      redirect(base + path.slice(root.length), '/' + path)
     for (const [from, to] of Object.entries(aliases))
       redirect(base + from, '/' + localizedPath(lang, to))
   }
-  for (const base of [root, ...variants]) {
-    copy('static/cv.pdf', base + 'uploads/resume.pdf')
-    for (const name of ['index.xml', 'blog/index.xml']) write(base + name, feed(root, posts))
-  }
+  for (const base of [root, ...variants]) copy('static/cv.pdf', base + 'uploads/resume.pdf')
 }
 redirect('en/', '/')
 for (const route of [...paths, '404.html', 'zh/404.html']) {
@@ -165,5 +180,5 @@ ${paths.map((p) => `<url><loc>${site.url}/${p}</loc></url>`).join('\n')}
 )
 write('robots.txt', 'User-agent: *\nAllow: /\nSitemap: ' + site.url + '/sitemap.xml\n')
 console.log(
-  `Built ${paths.length} pages in ${out}/ (${slugs.length} posts, ${papers.length} publications).`,
+  `Built ${paths.length} pages in ${out}/ (${slugs.length} articles, ${insights.length} insights, ${papers.length} publications).`,
 )
