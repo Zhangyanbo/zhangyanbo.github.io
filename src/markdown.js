@@ -75,8 +75,21 @@ export function render(text, lang, slug) {
     references: lang === 'zh' ? '参考文献' : 'References',
   }
   const html = md.render(text, env)
-  if (html.includes('id="references"')) env.outline.push({ id: 'references', title: env.references })
-  return { html, outline: env.outline }
+  if (html.includes('id="references"'))
+    env.outline.push({ id: 'references', title: env.references })
+  return { html, outline: env.outline, headings: [...env.ids] }
+}
+
+// Parallel articles share a section order, but their translated headings have different IDs.
+// Keep both bookmarks usable after a language redirect without changing the local TOC.
+export function addHeadingAliases(article, translation) {
+  if (!translation || article.headings.length !== translation.headings.length) return
+  const aliases = new Map(article.headings.map((id, i) => [id, translation.headings[i]]))
+  article.html = article.html.replace(/<h[1-6] id="([^"]+)">/g, (heading, id) => {
+    const alias = aliases.get(id)
+    if (!alias || article.html.includes(`id="${alias}"`)) return heading
+    return heading + `<span id="${escape(alias)}"></span>`
+  })
 }
 
 export function post(slug, lang) {

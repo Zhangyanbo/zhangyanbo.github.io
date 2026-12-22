@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { runInNewContext } from 'node:vm'
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import { river, projectWorld } from '../static/river.js'
 import { createSchool, swim } from '../static/school.js'
@@ -160,7 +161,7 @@ test('No publication detail routes or links are generated', () => {
   for (const path of pages) assert.doesNotMatch(read(path), /href="\/(?:en\/|zh\/)?publication\//)
 })
 
-test('The root serves English directly and all pages follow system appearance', () => {
+test('English is the default and preferences load before styles on every page', () => {
   assert.ok(read('en/index.html').includes('content="0;url=/"'))
   assert.ok(read('Zhangyanbo/zh/index.html').includes('content="0;url=/zh/"'))
   assert.ok(read('Zhangyanbo/en/index.html').includes('content="0;url=/"'))
@@ -169,9 +170,97 @@ test('The root serves English directly and all pages follow system appearance', 
     if (html.includes('http-equiv="refresh"')) continue
     const init = html.indexOf("matchMedia('(prefers-color-scheme: dark)')")
     assert.ok(init >= 0 && init < html.indexOf('href="/style.css"'), path)
+    const alternate = html.match(/<script data-alternate="([^"]+)"/)?.[1]
+    if (path.endsWith('404.html') || !html.includes('rel="alternate"')) {
+      assert.equal(alternate, undefined)
+    } else {
+      assert.equal(alternate, html.match(/class="locale" href="([^"]+)"/)[1], path)
+      assert.notEqual(index(alternate.slice(1)), path)
+    }
     assert.doesNotMatch(html, /localStorage/)
   }
   assert.doesNotMatch(read('site.js'), /localStorage/)
+})
+
+test('Only explicit choices write cookies and changing language never renews the theme', () => {
+  const day = 86400000
+  let now = 1000000000
+  const events = {}
+  const storage = new Map()
+  const writes = []
+  const redirects = []
+  const listen = (name) => (event, handler) => {
+    events[name + event] = handler
+  }
+  const root = { lang: 'en', dataset: {} }
+  const system = { matches: false, addEventListener: listen('system') }
+  const document = {
+    documentElement: root,
+    currentScript: { dataset: { alternate: '/insights/' } },
+    get cookie() {
+      return [...storage.values()].join('; ')
+    },
+    set cookie(value) {
+      storage.set(value.split('=')[0], value.split(';')[0])
+      writes.push(value)
+    },
+    addEventListener: listen(''),
+    querySelector: (name) => ({ addEventListener: listen(name) }),
+  }
+  runInNewContext(readFileSync('src/preferences.js', 'utf8'), {
+    document,
+    window: { addEventListener: listen('') },
+    location: {
+      protocol: 'https:',
+      search: '?ref=test',
+      hash: '#poetry',
+      replace: (url) => redirects.push(url),
+    },
+    matchMedia: () => system,
+    Date: { now: () => now },
+    setTimeout: (handler, delay) => {
+      events.expire = handler
+      events.delay = delay
+    },
+    clearTimeout: () => {},
+  })
+  events.DOMContentLoaded()
+  assert.equal(root.dataset.theme, 'light')
+  system.matches = true
+  events.systemchange()
+  assert.equal(root.dataset.theme, 'dark')
+  assert.deepEqual(writes, [])
+  assert.deepEqual(redirects, [])
+  events['.themeclick']()
+  assert.match(
+    writes[0],
+    /^nontrivial_theme=light\.\d+; Path=\/; Max-Age=86400; SameSite=Lax; Secure$/,
+  )
+  now += day / 2
+  events['.localeclick']({ button: 0 })
+  assert.match(writes[1], /^nontrivial_lang=zh; Path=\/; Max-Age=31536000; SameSite=Lax; Secure$/)
+  events.pageshow({ persisted: true })
+  assert.deepEqual(redirects, ['/insights/?ref=test#poetry'])
+  assert.equal(root.dataset.theme, 'light')
+  assert.equal(events.delay, day / 2)
+  now += day / 2
+  events.expire()
+  assert.equal(root.dataset.theme, 'dark')
+  assert.equal(writes.length, 2)
+})
+
+test('Translated articles also accept links to the other language’s sections', () => {
+  for (const path of pages.filter((p) => /^(en\/)?blog\/[^/]+\/index\.html$/.test(p))) {
+    const html = read(path)
+    const other = html.match(/<script data-alternate="([^"]+)"/)?.[1]
+    if (!other) continue
+    const translated = read(index(other.slice(1)))
+    const ids = [...translated.matchAll(/ id="([^"]+)"/g)].map((m) => m[1])
+    assert.equal(ids.length, new Set(ids).size, path)
+    for (const [, id] of html.matchAll(/^<h[23] id="([^"]+)">/gm)) {
+      assert.ok(ids.includes(id), path + '#' + id)
+    }
+  }
 })
 
 test('Markdown math, figures and references survive rendering', () => {

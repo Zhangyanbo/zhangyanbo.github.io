@@ -1,7 +1,7 @@
 import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { parse } from 'yaml'
-import { read, render, post } from './markdown.js'
+import { read, render, post, addHeadingAliases } from './markdown.js'
 import { localizedPath, templates } from './templates.js'
 import { initialStates } from './initial.js'
 import { panorama, valley } from './terrain.js'
@@ -75,16 +75,23 @@ function redirect(from, to) {
   )
 }
 
+const articles = { zh: [], en: [] }
+for (const slug of slugs) {
+  const zh = hasPost(slug, 'zh') && post(slug, 'zh')
+  const en = hasPost(slug, 'en') && post(slug, 'en')
+  for (const [article, translation, lang] of [
+    [zh, en, 'zh'],
+    [en, zh, 'en'],
+  ]) {
+    if (!article) continue
+    addHeadingAliases(article, translation)
+    articles[lang].push({ ...article, translated: Boolean(translation) })
+  }
+}
 for (const lang of ['zh', 'en']) {
   const root = lang === 'zh' ? '' : 'en/'
   const ui = templates(site, lang)
-  const posts = slugs
-    .filter((s) => hasPost(s, lang))
-    .map((slug) => ({
-      ...post(slug, lang),
-      translated: hasPost(slug, lang === 'zh' ? 'en' : 'zh'),
-    }))
-    .sort((a, b) => b.date.localeCompare(a.date))
+  const posts = articles[lang].sort((a, b) => b.date.localeCompare(a.date))
   const overview = render(read(`content/research.${lang}.md`), lang).html
   const tags = new Map()
   for (const [slug, topic] of topics) tags.set(topic.zh, { slug, text: topic[lang] })

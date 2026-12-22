@@ -2,7 +2,9 @@ import { skyLight } from './art.js'
 import { mark } from './mark.js'
 import { valley } from './terrain.js'
 import { icon } from './icons.js'
-import { escape, inline } from './markdown.js'
+import { escape, inline, read } from './markdown.js'
+
+const preferences = read('src/preferences.js')
 
 const date = (post, lang) =>
   new Intl.DateTimeFormat(lang, {
@@ -45,6 +47,8 @@ export function templates(site, lang) {
     const alt = '/' + localizedPath(other, translated ? path : 'blog/')
     const pageTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.nameZh}`
     const theme = t('切换明暗主题', 'Toggle dark mode')
+    // Only redirect to an existing translation. A 404 must keep the requested URL.
+    const alternate = translated && path !== '404.html' ? ` data-alternate="${alt}"` : ''
     return `<!doctype html>
 <html lang="${zh ? 'zh-CN' : 'en'}">
 <head>
@@ -67,7 +71,7 @@ ${
 }
 <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/geist.woff2">
-<script>document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'</script>
+<script${alternate}>${preferences}</script>
 ${article ? '<link rel="stylesheet" href="/math/katex.min.css">' : ''}
 <link rel="stylesheet" href="/style.css">
 <script defer src="/site.js"></script>

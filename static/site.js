@@ -3,33 +3,8 @@ const updateMast = () => mast.classList.toggle('at-top', scrollY <= 0)
 updateMast()
 window.addEventListener('scroll', updateMast, { passive: true })
 
-const theme = document.querySelector('.theme')
-const root = document.documentElement
-const systemTheme = matchMedia('(prefers-color-scheme: dark)')
-const syncTheme = () => {
-  root.dataset.theme = systemTheme.matches ? 'dark' : 'light'
-}
-systemTheme.addEventListener('change', syncTheme)
-window.addEventListener('pageshow', (event) => {
-  if (event.persisted) syncTheme()
-})
-theme.hidden = false
-theme.onclick = () => {
-  root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'
-}
-
-const insights = document.querySelector('.insight-list')
-if (insights) {
-  const locale = document.querySelector('.locale')
-  const syncInsight = () => {
-    const insight = document.getElementById(location.hash.slice(1))
-    locale.hash = insight?.matches('.insight') ? insight.id : ''
-  }
-  syncInsight()
-  window.addEventListener('hashchange', syncInsight)
-}
-
 // Grid places each note in the first free column, preserving source and tab order.
+const insights = document.querySelector('.insight-list')
 if (insights?.childElementCount > 1) {
   const step = 4
   const notes = [...insights.children]

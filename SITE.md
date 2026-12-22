@@ -38,7 +38,11 @@
 
 中英文首页、博客列表、顿悟、研究页和 404 页共用山水背景。生成器在 [src/terrain.js](src/terrain.js) 中按页面输出路径计算固定种子，根网址的英文首页保留种子 0。刷新页面、切换主题、打开目录锚点或新增文章不会改变现有页面的山水。更改文章路径会改变它的种子。没有 JavaScript 时显示用同一种子生成的静态山水。
 
-[static/style.css](static/style.css) 中的 `--mast-height` 决定置顶导航的高度及正文锚点的滚动留白。导航的背景随滚动淡入，下缘渐隐。全站在首次绘制前读取系统明暗模式，并监听系统外观变化。顶部按钮只临时切换当前页面的主题，刷新或进入新页面后继续跟随系统。
+[static/style.css](static/style.css) 中的 `--mast-height` 决定置顶导航的高度及正文锚点的滚动留白。导航的背景随滚动淡入，下缘渐隐。
+
+[src/preferences.js](src/preferences.js) 在页面首次绘制前读取偏好。首次打开根网址时默认英文，直接访问中英文链接时使用链接指定的语言。手动切换语言后，`nontrivial_lang` Cookie 记住选择 365 天。之后访问有译文的页面时自动打开偏好语言版本，保留查询参数和锚点。两种语言的文章标题锚点按正文小节顺序对应。只有一种语言的文章保留原文。
+
+明暗模式默认跟随系统。手动切换后，`nontrivial_theme` Cookie 记录所选外观和截止时间，24 小时后恢复跟随系统。浏览页面不会续期，切换其中一项也不会修改另一项。两个 Cookie 均只在访客手动选择后写入，作用于本站全部路径。
 
 浅色模式中，鸟群在沿河延伸的长方体空间中飞行。左右和景深方向连续衔接，上下接近边界时转向。峰顶高度只影响飞行倾向。滚动只改变相机位置，鸟和山共用同一个坐标系、焦距与消失点。过近的鸟淡出画面，远处的鸟隐入雾中，山脊会遮住后方的鸟。
 
@@ -116,6 +120,6 @@ art: field
 
 [站点仓库](https://github.com/Zhangyanbo/zhangyanbo.github.io) 的 `main` 分支用于发布。推送后，[Pages 工作流](.github/workflows/pages.yml) 用 Node.js 24 安装锁定的依赖并运行测试。全部通过后才会部署 `dist/`。也可以在 [Actions](https://github.com/Zhangyanbo/zhangyanbo.github.io/actions/workflows/pages.yml) 手动运行。
 
-[根网址](https://zhangyanbo.github.io/) 直接显示英文首页，原来的 `/en/` 自动跳转到根网址。[中文首页](https://zhangyanbo.github.io/zh/) 在 `/zh/`。中英文子页面沿用各自的网址。旧的文章地址由 [src/build.js](src/build.js) 映射到新页面，跳转保留查询参数与页面锚点。
+[根网址](https://zhangyanbo.github.io/) 默认显示英文首页。手动选过中文的访客会进入[中文首页](https://zhangyanbo.github.io/zh/)。原来的 `/en/` 自动跳转到根网址。中英文子页面沿用各自的网址。旧的文章地址由 [src/build.js](src/build.js) 映射到新页面，跳转保留查询参数与页面锚点。
 
 [个人资料仓库](https://github.com/Zhangyanbo/Zhangyanbo) 的 `gh-pages` 分支只为旧站的 `/Zhangyanbo/` 路径提供静态跳转及原有的简历与引用链接。日常更新只需维护站点仓库。若要修改旧地址的映射，测试完成后将 `dist/Zhangyanbo/` 下的内容同步到该分支根目录，保留 `.nojekyll`。旧站的 `main` 分支保留个人资料和历史版本。
