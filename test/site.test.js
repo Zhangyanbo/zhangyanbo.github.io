@@ -36,6 +36,24 @@ test('Local links, figures, downloads and in-page anchors resolve', () => {
   assert.deepEqual(missing, [])
 })
 
+test('The crane and fish marks keep a solid white moon in every SVG size', () => {
+  const logo = read('mark.svg')
+  const favicon = read('favicon.svg')
+  const masthead = read('index.html').match(/class="brand"[^>]*>.*?(<svg[\s\S]*?<\/svg>)/)?.[1]
+  assert.ok(masthead)
+  for (const svg of [logo, masthead, favicon]) {
+    assert.match(svg, /<circle class="lunar-disc"[^>]+fill="#fff"/)
+    assert.match(svg, /fill="currentColor"/)
+    assert.doesNotMatch(svg, /<image\b|<foreignObject\b|data:image/i)
+  }
+  for (const path of pages) {
+    const html = read(path)
+    if (html.includes('http-equiv="refresh"')) continue
+    assert.ok(html.includes(masthead), path)
+    assert.ok(html.includes('href="/favicon.svg"'), path)
+  }
+})
+
 test('Publication records and both translations are on the site', () => {
   const config = parse(readFileSync('content/site.yaml', 'utf8'))
   const papers = parse(readFileSync('content/papers.yaml', 'utf8'))

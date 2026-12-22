@@ -1,4 +1,5 @@
-import { mark, skyLight } from './art.js'
+import { skyLight } from './art.js'
+import { mark } from './mark.js'
 import { valley } from './terrain.js'
 import { icon } from './icons.js'
 import { escape, inline } from './markdown.js'
@@ -63,7 +64,7 @@ ${
     : ''
 }
 <link rel="alternate" type="application/rss+xml" href="${href('blog/index.xml')}" title="${site.site}">
-<link rel="icon" href="/mark.svg">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/geist.woff2">
 <script>document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'</script>
 ${article ? '<link rel="stylesheet" href="/math/katex.min.css">' : ''}

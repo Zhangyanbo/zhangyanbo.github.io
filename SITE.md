@@ -17,7 +17,8 @@
 | 照片和简历 | `static/yanbo.webp` 与 `static/cv.pdf` |
 | 字体、间距、太阳位置、移动版、深浅色 | [static/style.css](static/style.css) |
 | 首页、博客、研究页的结构 | [src/templates.js](src/templates.js) |
-| 日月、云层、站标和文章缩略图 | [src/art.js](src/art.js) |
+| 鹤鱼站标、导航栏标志、浏览器标签页图标 | [src/mark.js](src/mark.js) |
+| 日月、云层和文章缩略图 | [src/art.js](src/art.js) |
 | 河道、地形和滚动预加载 | [static/river.js](static/river.js) 与 [static/landscape.js](static/landscape.js) |
 | 飞鸟的笔触、姿态与振翅 | [static/birds.js](static/birds.js) |
 | 沿河的飞行空间、鸟的透视投影、近处裁切与指针位置换算 | [static/air.js](static/air.js) |
@@ -30,6 +31,8 @@
 | 文章滚动、局部蚁群缓存和绘制 | [static/trail.js](static/trail.js) |
 
 ### 全站背景与导航
+
+站标有三种纯 SVG 画法。完整云纹版位于 `/mark.svg`，导航栏内嵌加粗云线的版本，标签页使用 `/favicon.svg`，只保留鹤、鱼和日月。深色模式下，鹤与鱼转为浅色。月轮和云朵始终填白，避免背景透进图形。
 
 中英文首页、博客列表、研究页、论文详情和 404 页共用山水背景。生成器在 [src/terrain.js](src/terrain.js) 中按页面输出路径计算固定种子，根网址的英文首页保留种子 0。刷新页面、切换主题、打开目录锚点或新增文章不会改变现有页面的山水。更改文章路径会改变它的种子。没有 JavaScript 时显示用同一种子生成的静态山水。
 

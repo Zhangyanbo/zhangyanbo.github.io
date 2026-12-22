@@ -197,7 +197,8 @@ button:hover {
   font-weight: 645;
 }
 .brand svg {
-  width: 35px;
+  width: 50px;
+  color: var(--ink);
   display: block;
 }
 .mast nav {
@@ -1039,7 +1040,7 @@ body:has(dialog[open]) {
     gap: 5px;
   }
   .brand svg {
-    width: 28px;
+    width: 40px;
   }
   .mast nav {
     gap: 18px;
@@ -1263,10 +1264,7 @@ body:has(dialog[open]) {
     gap: 12px;
   }
 }
-@media (max-width: 390px) {
-  :root {
-    --side: 16px;
-  }
+@media (max-width: 416px) {
   .mast nav {
     gap: 12px;
   }
@@ -1277,7 +1275,12 @@ body:has(dialog[open]) {
     font-size: 16px;
   }
   .brand svg {
-    width: 24px;
+    width: 38px;
+  }
+}
+@media (max-width: 390px) {
+  :root {
+    --side: 16px;
   }
   .profile {
     grid-template-columns: 1fr 76px;
@@ -1300,9 +1303,6 @@ body:has(dialog[open]) {
   .brand:lang(en) {
     font-size: 0;
     gap: 0;
-  }
-  .brand:lang(en) svg {
-    width: 31px;
   }
   .contact a span {
     display: none;

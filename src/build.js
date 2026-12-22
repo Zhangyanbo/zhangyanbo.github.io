@@ -5,7 +5,8 @@ import { read, render, post, escape } from './markdown.js'
 import { localizedPath, templates } from './templates.js'
 import { initialStates } from './initial.js'
 import { panorama, valley } from './terrain.js'
-import { flight, prints, mark } from './art.js'
+import { flight, prints } from './art.js'
+import { logo, favicon } from './mark.js'
 
 const site = parse(read('content/site.yaml'))
 const papers = parse(read('content/papers.yaml'))
@@ -40,7 +41,8 @@ copy('node_modules/katex/dist/katex.min.css', 'math/katex.min.css')
 copy('node_modules/katex/LICENSE', 'math/license.txt')
 write('.nojekyll', '')
 write('states.js', states)
-write('mark.svg', mark)
+write('mark.svg', logo)
+write('favicon.svg', favicon)
 write('art/birds.svg', flight())
 for (const [key, svg] of Object.entries(prints())) write('art/' + key + '.svg', svg)
 

@@ -39,8 +39,6 @@ function inkPath(trace, ...pose) {
   )
   return path
 }
-export const mark = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-26 -25 50 50">${dot(12, -12, 8, red)}<path d="${inkPath(traceSwallow, 0.3, 0.32, 0.12)}" transform="rotate(-24)" fill="currentColor"/></svg>`
-
 // Soft banks of cloud run across both the sun and the moon. Their palette
 // follows the page theme, including on the first paint before animation.
 export const skyLight = `<svg class="sky-light" viewBox="-220 -92 440 184" aria-hidden="true">
