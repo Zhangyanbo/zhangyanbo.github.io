@@ -32,7 +32,7 @@ const copy = (src, dest, filter) => cpSync(src, out + '/' + dest, { recursive: t
 const states = initialStates()
 rmSync(out, { force: true, recursive: true })
 copy('static/', '', (file) => !file.endsWith('.DS_Store'))
-copy('content/papers', 'papers', (file) => !file.endsWith('.DS_Store'))
+for (const { id } of papers) copy('content/papers/' + id + '.bib', 'papers/' + id + '.bib')
 copy('content/posts', 'posts', (file) => !file.endsWith('.md') && !file.endsWith('.DS_Store'))
 copy('node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2', 'geist.woff2')
 copy('node_modules/@fontsource-variable/geist/LICENSE', 'geist-license.txt')
@@ -91,7 +91,6 @@ for (const lang of ['zh', 'en']) {
   posts.forEach((p, i) =>
     output(root + 'blog/' + p.slug + '/', ui.article(p, posts[(i + 1) % posts.length])),
   )
-  for (const paper of papers) output(root + 'publication/' + paper.id + '/', ui.publication(paper))
   write(
     localizedPath(lang, '404.html'),
     ui.page(
@@ -105,8 +104,6 @@ for (const lang of ['zh', 'en']) {
   )
 
   const aliases = {
-    'publication/': 'research/#papers',
-    'publication/page/1/': 'research/#papers',
     'experience/': 'research/#education',
     'projects/': 'research/',
     'project/': 'research/',
@@ -136,10 +133,8 @@ for (const lang of ['zh', 'en']) {
     aliases['tags/' + tag + '/'] = 'research/#papers'
   for (const tag of ['hugo', 'wowchemy', 'markdown']) aliases['tags/' + tag + '/'] = 'research/'
   for (const name of ['pandas', 'pytorch', 'scikit']) aliases['project/' + name + '/'] = 'research/'
-  for (const type of ['', 'article/', 'article-journal/', 'paper-conference/'])
-    aliases['publication_types/' + type] = 'research/#papers'
   for (const [from, to] of Object.entries(aliases)) {
-    if (/^(tags|project|publication_types)\//.test(from)) aliases[from + 'page/1/'] = to
+    if (/^(tags|project)\//.test(from)) aliases[from + 'page/1/'] = to
   }
   for (const [from, to] of Object.entries(aliases)) redirect(root + from, '/' + localizedPath(lang, to))
   // Both the user site and a legacy project Pages deployment can serve these files.
@@ -149,8 +144,6 @@ for (const lang of ['zh', 'en']) {
     for (const path of paths.slice(sectionStart)) redirect(base + path.slice(root.length), '/' + path)
     for (const [from, to] of Object.entries(aliases))
       redirect(base + from, '/' + localizedPath(lang, to))
-    for (const p of papers)
-      copy('content/papers/' + p.id + '.bib', base + 'publication/' + p.id + '/cite.bib')
   }
   for (const base of [root, ...variants]) {
     copy('static/cv.pdf', base + 'uploads/resume.pdf')

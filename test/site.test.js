@@ -9,6 +9,7 @@ import { projectBird, pointerRay, location, populateAir, initialAir } from '../s
 import { createFlock, step } from '../static/flock.js'
 import { parse } from 'yaml'
 import { valley } from '../src/terrain.js'
+import { escape } from '../src/markdown.js'
 import { colony, patch } from '../static/ants.js'
 import { patchSeed, perspective } from '../static/grove.js'
 
@@ -70,19 +71,33 @@ test('Publication records and both translations are on the site', () => {
         assert.ok(home.includes('href="/' + root + 'blog/' + slug + '/"'))
     assert.ok(home.indexOf('class="profile"') < home.indexOf('class="stories"'))
     assert.ok(home.indexOf('class="stories"') < home.indexOf('id="papers"'))
-    for (const p of papers) {
-      const link = 'href="/' + root + 'publication/' + p.id + '/"'
-      const year = p.date.slice(0, 4)
-      for (const listing of [home, research]) {
-        const entry = listing.split('<li>').find((item) => item.includes(link))
-        assert.ok(entry?.includes(year + '<span>' + p.venue + '</span>'), p.id)
+    for (const listing of [home, research]) {
+      const block = listing.match(/<ul class="papers">([\s\S]*?)<\/ul>/)?.[1]
+      assert.ok(block)
+      const entries = [...block.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => m[1])
+      assert.equal(entries.length, papers.length)
+      for (const [i, p] of papers.entries()) {
+        const entry = entries[i]
+        const destination = new URL(p.paper)
+        assert.equal(destination.protocol, 'https:')
+        assert.notEqual(destination.host, new URL(config.url).host)
+        assert.doesNotMatch(destination.pathname, /\/pdf(?:\/|$)|\.pdf$/i)
+        if (p.venue === 'arXiv') assert.match(p.paper, /^https:\/\/arxiv\.org\/abs\//)
+        assert.ok(entry.includes('<h3><a href="' + escape(p.paper) + '">' + escape(p.title)), p.id)
+        assert.ok(entry.includes(p.date.slice(0, 4) + '<span>' + escape(p.venue) + '</span>'), p.id)
+        for (const url of [p.arxiv, p.workshop, p.code].filter(Boolean))
+          assert.ok(entry.includes('href="' + escape(url) + '"'), p.id)
+        assert.ok(entry.includes('href="/papers/' + p.id + '.bib"'), p.id)
+        assert.ok(read('papers/' + p.id + '.bib').startsWith('@'))
       }
-      const paper = read(root + 'publication/' + p.id + '/index.html')
-      assert.ok(paper.includes(p.paper))
-      assert.ok(paper.includes('<span>' + p.venue + ' · ' + year + '</span>'))
-      assert.ok(read('papers/' + p.id + '.bib').startsWith('@'))
     }
   }
+})
+
+test('No publication detail routes or links are generated', () => {
+  assert.ok(!pages.some((path) => path.split('/').includes('publication')))
+  assert.doesNotMatch(read('sitemap.xml'), /\/publication\//)
+  for (const path of pages) assert.doesNotMatch(read(path), /href="\/(?:en\/|zh\/)?publication\//)
 })
 
 test('The root serves English directly and all pages follow system appearance', () => {
@@ -326,7 +341,8 @@ test('Every non-redirect page gets the landscape, sticky navigation and its own 
     assert.ok(html.includes('url(#vapour)'))
   }
   assert.ok(seeds.has(0))
-  assert.ok(seeds.size >= 32)
+  const indexed = read('sitemap.xml').match(/<loc>/g).length
+  assert.equal(seeds.size, indexed + 2) // The two localized 404 pages are not indexed.
 })
 
 test('A fixed seed reproduces mountains and banks, including the water used by fish', () => {

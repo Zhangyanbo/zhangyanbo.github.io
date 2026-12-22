@@ -5,7 +5,8 @@
   - Michael Levin
   date: '2026-07-20'
   venue: ICLR
-  paper: https://arxiv.org/abs/2607.18433
+  paper: https://openreview.net/forum?id=gXNJmkvOLi
+  arxiv: https://arxiv.org/abs/2607.18433
   summary: What makes an experience worth learning from? We estimate how much structure an observer can
     extract from a sequence with a fixed computational budget. We use this measure to study patterns in
     cellular automata, to learn visual representations without labels, and to guide exploration in reinforcement
@@ -33,6 +34,7 @@
   equal: 3
   code: https://github.com/bhartl/CondEvo
   paper: https://advanced.onlinelibrary.wiley.com/doi/10.1002/advs.202511537
+  arxiv: https://arxiv.org/abs/2411.13420
   abstract: 'Diffusion Models represent a significant advancement in generative modeling, employing a
     dual-phase process that first degrades domain-specific information via Gaussian noise and restores
     it through a trainable model. This framework enables pure noise-to-data generation and modular reconstruction
@@ -86,7 +88,8 @@
   - Josh Bongard
   date: '2025-08-11'
   venue: GECCO Companion
-  paper: https://dl.acm.org/doi/pdf/10.1145/3712255.3736398
+  paper: https://dl.acm.org/doi/10.1145/3712255.3736398
+  arxiv: https://arxiv.org/abs/2505.02766
   abstract: Guiding biological systems toward desired states, such as morphogenetic outcomes, remains
     a fundamental challenge with far-reaching implications for medicine and synthetic biology. While large
     language models (LLMs) have enabled natural language as an interface for interpretable control in
@@ -134,7 +137,8 @@
   date: '2025-01-22'
   venue: ICLR
   equal: 3
-  paper: https://openreview.net/pdf?id=xVefsBbG2O
+  paper: https://proceedings.iclr.cc/paper_files/paper/2025/hash/ba5f1233efa77787ff9ec015877dbd1f-Abstract-Conference.html
+  arxiv: https://arxiv.org/abs/2410.02543
   code: https://github.com/Zhangyanbo/diffusion-evolution
   abstract: 'In a convergence of machine learning and biology, we reveal that diffusion models are evolutionary
     algorithms. By considering evolution as a denoising process and reversed evolution as diffusion, we
@@ -160,6 +164,7 @@
   venue: arXiv
   code: https://github.com/ELIFE-ASU/INNLab
   paper: https://arxiv.org/abs/2210.07374
+  workshop: https://openreview.net/forum?id=coRUc7gvGV
   abstract: The high-dimesionality, non-linearity and emergent properties of complex systems pose a challenge
     to identifying general laws in the same manner that has been so successful in simpler physical systems.
     In Anderson's seminal work on why "more is different" he pointed to how emergent, macroscale patterns

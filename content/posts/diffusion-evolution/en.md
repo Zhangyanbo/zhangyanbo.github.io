@@ -11,8 +11,8 @@ tags:
 - Optimization
 - Diffusion Models
 links:
-- type: pdf
-  url: https://openreview.net/pdf?id=xVefsBbG2O
+- type: paper
+  url: https://proceedings.iclr.cc/paper_files/paper/2025/hash/ba5f1233efa77787ff9ec015877dbd1f-Abstract-Conference.html
 - type: code
   url: https://github.com/Zhangyanbo/diffusion-evolution
 ---

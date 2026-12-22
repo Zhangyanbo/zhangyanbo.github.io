@@ -34,7 +34,7 @@
 
 站标有三种纯 SVG 画法。完整云纹版位于 `/mark.svg`，导航栏内嵌加粗云线的版本，标签页使用 `/favicon.svg`，只保留鹤、鱼和日月。深色模式下，鹤与鱼转为浅色。月轮和云朵始终填白，避免背景透进图形。
 
-中英文首页、博客列表、研究页、论文详情和 404 页共用山水背景。生成器在 [src/terrain.js](src/terrain.js) 中按页面输出路径计算固定种子，根网址的英文首页保留种子 0。刷新页面、切换主题、打开目录锚点或新增文章不会改变现有页面的山水。更改文章路径会改变它的种子。没有 JavaScript 时显示用同一种子生成的静态山水。
+中英文首页、博客列表、研究页和 404 页共用山水背景。生成器在 [src/terrain.js](src/terrain.js) 中按页面输出路径计算固定种子，根网址的英文首页保留种子 0。刷新页面、切换主题、打开目录锚点或新增文章不会改变现有页面的山水。更改文章路径会改变它的种子。没有 JavaScript 时显示用同一种子生成的静态山水。
 
 [static/style.css](static/style.css) 中的 `--mast-height` 决定置顶导航的高度及正文锚点的滚动留白。导航的背景随滚动淡入，下缘渐隐。全站在首次绘制前读取系统明暗模式，并监听系统外观变化。顶部按钮只临时切换当前页面的主题，刷新或进入新页面后继续跟随系统。
 
@@ -73,10 +73,14 @@ art: field
 
 插图放在文章目录中。二级标题会生成目录。行间公式用单独成行的双美元符号包围。缩略图可用 `field`、`tree`、`depth`、`diffusion`、`rings`、`observer`、`via-negativa`。在 `site.yaml` 的 `featured` 数组中填入目录名即可推荐文章，未列入的其他文章按日期排在其后。首页下方和研究页共用一份论文列表。
 
+### 更新论文
+
+在 `content/papers.yaml` 中把 `paper` 设为期刊或会议的论文页面。仅有预印本时使用 arXiv 摘要页。有其他版本时，可以用 `arxiv` 或 `workshop` 提供第二个入口。标题直接链接原文，站点只发布对应的 BibTeX 文件。
+
 ## 发布到 GitHub Pages
 
 [站点仓库](https://github.com/Zhangyanbo/zhangyanbo.github.io) 的 `main` 分支用于发布。推送后，[Pages 工作流](.github/workflows/pages.yml) 用 Node.js 24 安装锁定的依赖并运行测试。全部通过后才会部署 `dist/`。也可以在 [Actions](https://github.com/Zhangyanbo/zhangyanbo.github.io/actions/workflows/pages.yml) 手动运行。
 
-[根网址](https://zhangyanbo.github.io/) 直接显示英文首页，原来的 `/en/` 自动跳转到根网址。[中文首页](https://zhangyanbo.github.io/zh/) 在 `/zh/`。中英文子页面沿用各自的网址。旧的文章与论文地址由 [src/build.js](src/build.js) 映射到新页面，跳转保留查询参数与页面锚点。
+[根网址](https://zhangyanbo.github.io/) 直接显示英文首页，原来的 `/en/` 自动跳转到根网址。[中文首页](https://zhangyanbo.github.io/zh/) 在 `/zh/`。中英文子页面沿用各自的网址。旧的文章地址由 [src/build.js](src/build.js) 映射到新页面，跳转保留查询参数与页面锚点。
 
 [个人资料仓库](https://github.com/Zhangyanbo/Zhangyanbo) 的 `gh-pages` 分支只为旧站的 `/Zhangyanbo/` 路径提供静态跳转及原有的简历、引用与订阅链接。日常更新只需维护站点仓库。若要修改旧地址的映射，测试完成后将 `dist/Zhangyanbo/` 下的内容同步到该分支根目录，保留 `.nojekyll`。旧站的 `main` 分支保留个人资料和历史版本。

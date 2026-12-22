@@ -12,7 +12,7 @@ const date = (post, lang) =>
     timeZone: 'UTC',
   }).format(new Date(post.date))
 
-// The root is English. Keep existing article and publication URLs in both languages.
+// The root is English. Section and article URLs keep their language prefixes.
 export function localizedPath(lang, path = '') {
   if (!path || path === '404.html') return (lang === 'en' ? '' : 'zh/') + path
   return (lang === 'en' ? 'en/' : '') + path
@@ -42,7 +42,6 @@ export function templates(site, lang) {
     const alt = '/' + localizedPath(other, translated ? path : 'blog/')
     const pageTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.nameZh}`
     const theme = t('切换明暗主题', 'Toggle dark mode')
-    const current = path.startsWith('publication/') ? 'research/' : path
     return `<!doctype html>
 <html lang="${zh ? 'zh-CN' : 'en'}">
 <head>
@@ -97,7 +96,7 @@ ${
 <header class="mast">
   <a href="${href()}" class="brand" aria-label="${site.site}"><span aria-hidden="true">${mark}</span>${site.site}</a>
   <nav aria-label="${t('网站导航', 'Site navigation')}">
-    ${nav.map(([key, label]) => `<a href="${href(key)}"${(key ? current.startsWith(key) : !current) ? ' aria-current="page"' : ''}>${label}</a>`).join('')}
+    ${nav.map(([key, label]) => `<a href="${href(key)}"${(key ? path.startsWith(key) : !path) ? ' aria-current="page"' : ''}>${label}</a>`).join('')}
     <a class="locale" href="${alt}" lang="${other}" hreflang="${other}" aria-label="${t('English', '切换到中文')}">${t('EN', '中')}</a>
     <button class="theme" aria-label="${theme}" title="${theme}" hidden>${icon('moon')}${icon('sun')}</button>
   </nav>
@@ -219,7 +218,9 @@ ${
       .join(', ')
   }
   function resources(paper) {
-    return `<div class="resources">${ext(paper.paper, t('论文', 'Paper'))}
+    return `<div class="resources">
+      ${paper.arxiv ? ext(paper.arxiv, 'arXiv') : ''}
+      ${paper.workshop ? ext(paper.workshop, t('研讨会', 'Workshop')) : ''}
       ${paper.code ? ext(paper.code, t('代码', 'Code')) : ''}
       <a download="${paper.id}.bib" href="/papers/${paper.id}.bib">BibTeX</a></div>`
   }
@@ -231,10 +232,11 @@ ${
           .map(
             (p) => `<li>
           <div class="venue">${year(p)}<span>${escape(p.venue)}</span></div>
-          <div><h3><a href="${href('publication/')}${p.id}/">${escape(p.title)}</a></h3>
+          <div><h3>${ext(p.paper, escape(p.title))}</h3>
           <p>${authors(p)}</p>${resources(p)}</div></li>`,
           )
-          .join('')}</ul></section>`
+          .join('')}</ul>
+        ${papers.some((p) => p.equal) ? `<small class="contribution">* ${t('共同贡献', 'Equal contribution')}</small>` : ''}</section>`
   }
   function work(papers, overview) {
     const pubs = t('论文', 'Publications')
@@ -254,22 +256,5 @@ ${
       </div>`,
     )
   }
-  function publication(paper) {
-    return page(
-      'publication/' + paper.id + '/',
-      paper.title,
-      (paper.abstract || paper.summary).slice(0, 175),
-      `
-      <article class="paper-head publication">
-        <a class="back" href="${href('research/')}#papers">${icon('back')}${t('全部论文', 'Publications')}</a>
-        <h1>${escape(paper.title)}</h1><p>${authors(paper)}</p>
-        ${paper.equal ? `<small>* ${t('共同贡献', 'Equal contribution')}</small>` : ''}
-        <div class="publication-meta"><span>${escape(paper.venue)} · ${paper.date.slice(0, 4)}</span>${resources(paper)}</div>
-        ${paper.figure ? `<a href="/papers/${paper.figure}"><img src="/papers/${paper.figure}" alt="${escape(paper.title)}"></a>` : ''}
-        <div class="prose" lang="en"><h2>${paper.abstract ? 'Abstract' : 'Summary'}</h2>
-          <p>${escape(paper.abstract || paper.summary)}</p></div>
-      </article>`,
-    )
-  }
-  return { index, archive, article, work, publication, page }
+  return { index, archive, article, work, page }
 }
