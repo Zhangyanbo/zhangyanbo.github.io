@@ -1,5 +1,5 @@
 ---
-title: AI, Aesthetics, and Refusal — Lessons from Negative Theology
+title: AI, Aesthetics, and Refusal — Lessons from Apophatic Theology
 summary: On AI, aesthetics, and why we must learn to say no
 art: via-negativa
 deck: Why does “Don’t do that” sometimes work better than “Make it beautiful”?
@@ -32,11 +32,11 @@ The prompt tells the model quite explicitly to avoid aggressive background gradi
 
 I doubt this is an accident. The authors of the prompt seem to have discovered that **telling AI to “make it beautiful” gets you nowhere.** It gives you beauty in the statistical sense, a weighted average of all the beautiful things in its training data. In other words, pure AI slop. Tell it “Don’t do this, don’t do that,” and you can actually push it away from those attractors.
 
-That’s precisely the logic of negative theology.
+That’s precisely the logic of apophatic theology.
 
-## III · Negative theology
+## III · Apophatic theology
 
-Negative theology, also known as apophatic theology or the *via negativa*, is an ancient tradition in Western theology. Its central claim is as simple as it is radical. **Every affirmative statement about God is bound to fail. We can approach God only through negation.**
+Apophatic theology, also known as the *via negativa*, is an ancient tradition in Western theology. Its central claim is as simple as it is radical. **Every affirmative statement about God is bound to fail. We can approach God only through negation.**
 
 You can’t say God is light. Neither is God darkness. You can’t say God is being. Neither is God nonbeing. You can’t say God is good. Even your noblest conception of goodness diminishes God the moment you apply it, because you’ve brought God down into a category you already possess.
 
@@ -44,7 +44,7 @@ The apophatic theologians developed a whole repertoire of techniques for doing t
 
 This may sound like an obscure curiosity of theology. What interests me far more than the doctrine is the method.
 
-The real insight of negative theology, to my mind, is that **when we try to describe certain transcendent things, affirmation is bound to fail, yet negation can succeed.** You may be unable to say what a thing is, yet know precisely what it isn’t.
+The real insight of apophatic theology, to my mind, is that **when we try to describe certain transcendent things, affirmation is bound to fail, yet negation can succeed.** You may be unable to say what a thing is, yet know precisely what it isn’t.
 
 Strip away, layer by layer, everything it isn’t, and you carve out an increasingly precise vacancy in the space of concepts. That empty space is as close as you can get.
 
@@ -82,7 +82,7 @@ That gives the apophatic method a firm footing. **Bad work gravitates toward a h
 
 ## VI · Three ingenious tools
 
-The wisdom of negative theology goes well beyond making a list of bad things. Over two thousand years, the tradition has developed tools far subtler than a checklist. A few seem worth borrowing.
+The wisdom of apophatic theology goes well beyond making a list of bad things. Over two thousand years, the tradition has developed tools far subtler than a checklist. A few seem worth borrowing.
 
 ### 1. Transcendent negation
 
@@ -128,7 +128,7 @@ And wherever else it finds an answer, that answer will be more interesting than 
 
 There’s no guarantee it will be right. But at least the model has moved beyond its mimetic default into the realm of the referential. Whatever it finds there, it’s already doing more than parroting the familiar.
 
-Perhaps this is the most important thing negative theology can offer AI. Even without making a model any smarter, we can stop it from finding clever ways to be lazy. Once we’ve ruled out every shortcut, the only thing left to do is think.
+Perhaps this is the most important thing apophatic theology can offer AI. Even without making a model any smarter, we can stop it from finding clever ways to be lazy. Once we’ve ruled out every shortcut, the only thing left to do is think.
 
 ## VIII · The art of refusal
 
