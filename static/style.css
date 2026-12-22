@@ -580,16 +580,6 @@ body:has(.prose) .land {
   color: var(--ink);
   margin-top: 5px;
 }
-.papers h3 .out {
-  width: 0.8em;
-  height: 0.8em;
-  margin-left: 0.22em;
-  vertical-align: baseline;
-  color: var(--muted);
-}
-.papers h3 a:hover .out {
-  color: inherit;
-}
 .contribution {
   color: var(--muted);
 }

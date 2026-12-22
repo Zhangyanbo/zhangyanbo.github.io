@@ -83,7 +83,8 @@ test('Publication records and both translations are on the site', () => {
         assert.notEqual(destination.host, new URL(config.url).host)
         assert.doesNotMatch(destination.pathname, /\/pdf(?:\/|$)|\.pdf$/i)
         if (p.venue === 'arXiv') assert.match(p.paper, /^https:\/\/arxiv\.org\/abs\//)
-        assert.ok(entry.includes('<h3><a href="' + escape(p.paper) + '">' + escape(p.title)), p.id)
+        const title = `<h3><a href="${escape(p.paper)}">${escape(p.title)}</a></h3>`
+        assert.ok(entry.includes(title), p.id)
         assert.ok(entry.includes(p.date.slice(0, 4) + '<span>' + escape(p.venue) + '</span>'), p.id)
         for (const url of [p.arxiv, p.workshop, p.code].filter(Boolean))
           assert.ok(entry.includes('href="' + escape(url) + '"'), p.id)

@@ -232,7 +232,7 @@ ${
           .map(
             (p) => `<li>
           <div class="venue">${year(p)}<span>${escape(p.venue)}</span></div>
-          <div><h3>${ext(p.paper, escape(p.title))}</h3>
+          <div><h3><a href="${escape(p.paper)}">${escape(p.title)}</a></h3>
           <p>${authors(p)}</p>${resources(p)}</div></li>`,
           )
           .join('')}</ul>
